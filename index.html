@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Mercado Inmobiliario · Argentina 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --text: #1a1917;
+    --text-2: #6b6960;
+    --text-3: #9e9d96;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --green: #0F6E56;
+    --green-light: #E1F5EE;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .top-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-bar h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .top-bar .meta {
+    font-size: 12px;
+    color: var(--text-2);
+    font-family: 'DM Mono', monospace;
+  }
+  .badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .badge-live::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  /* LAYOUT */
+  .main { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 5px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { background: var(--text); color: #fff; }
+  .tab .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.on { display: block; }
+  .subview { display: none; }
+  .subview.on { display: block; }
+
+  /* METRICS GRID */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .mc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .mc .label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .mc .value {
+    font-size: 26px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .badge-up { background: var(--red-light); color: var(--red); }
+  .badge-down { background: var(--green-light); color: var(--green); }
+  .badge-neu { background: var(--blue-light); color: var(--blue); }
+  .badge-warn { background: var(--amber-light); color: var(--amber); }
+
+  /* CHART CARDS */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 14px;
+  }
+  .chart-card .ct {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .chart-card .cs {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-bottom: 16px;
+    font-family: 'DM Mono', monospace;
+  }
+  .chart-wrap { position: relative; width: 100%; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .ld { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ALERT */
+  .alert {
+    background: var(--amber-light);
+    border: 1px solid rgba(186,117,23,0.2);
+    border-radius: var(--radius);
+    padding: 11px 15px;
+    font-size: 12px;
+    color: var(--amber);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    color: var(--text-3);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .pos { color: var(--green); font-weight: 500; }
+  .neg { color: var(--red); font-weight: 500; }
+  .bold-td { font-weight: 500; font-family: 'DM Mono', monospace; }
+
+  /* NOTE */
+  .note {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* VIEW TABS inside a section */
+  .subtabs {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 18px;
+  }
+  .stab {
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+  }
+  .stab:hover { color: var(--text); }
+  .stab.active { background: var(--surface2); color: var(--text); border-color: var(--border-strong); }
+  .subview { display: none; }
+  .subview.on { display: block; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--text-3);
+    font-family: 'DM Mono', monospace;
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+
+  /* NAVEGACIÓN PRINCIPAL 3 SECCIONES */
+  .main-nav {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .main-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text-2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .main-tab:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface2); }
+  .main-tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .main-tab-icon { font-size: 18px; }
+  .main-tab-label { letter-spacing: -0.01em; }
+  .main-section { display: none; }
+  .main-section.on { display: block; }
+  .section-header { margin-bottom: 20px; }
+  .section-title { font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+  .section-sub { font-size: 12px; color: var(--text-3); margin-top: 3px; font-family: 'DM Mono', monospace; }
+  @media (max-width: 640px) {
+    .main-nav { flex-direction: column; }
+    .main-tab { justify-content: flex-start; }
+  }
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+  }
+  .filtro-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .estado-disp { background: var(--green-light); color: var(--green); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .estado-res  { background: var(--amber-light); color: var(--amber); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .estado-vend { background: var(--red-light); color: var(--red); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+  .chat-user { align-self:flex-end; background:var(--text); color:#fff; border-radius:8px 8px 2px 8px; padding:9px 12px; font-size:13px; max-width:88%; line-height:1.5; }
+  .chat-bot  { align-self:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:8px 8px 8px 2px; padding:10px 12px; font-size:13px; color:var(--text); max-width:92%; line-height:1.6; }
+  @media (max-width:640px) { #tab-proyecto > div:nth-child(4) { grid-template-columns:1fr!important; } }
+  /* MARKETING */
+  .mkt-tipo {
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:14px 10px;border:1px solid var(--border);border-radius:var(--radius);
+    background:var(--surface);color:var(--text-2);cursor:pointer;
+    font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+    transition:all .15s;line-height:1.3;
+  }
+  .mkt-tipo:hover { border-color:var(--border-strong);color:var(--text); }
+  .mkt-tipo.active { background:var(--text);color:#fff;border-color:var(--text); }
+  .chip-btn {
+    padding:4px 10px;font-size:11px;font-weight:500;
+    border:1px solid var(--border);border-radius:20px;
+    background:var(--surface);color:var(--text-2);cursor:pointer;
+    font-family:'DM Sans',sans-serif;transition:all .12s;
+  }
+  .chip-btn:hover { background:var(--surface2);color:var(--text); }
+  .chip-btn.active-chip { background:var(--text);color:#fff;border-color:var(--text); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (max-width:700px) { #main-marketing>div { grid-template-columns:1fr!important; } }
+    .main { padding: 16px; }
+    .top-bar { padding: 14px 16px; }
+    .two-col { grid-template-columns: 1fr; }
+    .tabs { width: 100%; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>Panel de Mercado Inmobiliario · Argentina</h1>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="meta">Datos al: 3 jun 2026</span>
+    <span id="saveIndicator" style="font-size:11px;color:var(--green);font-family:'DM Mono',monospace;display:none;">💾 guardado</span>
+    <span class="badge-live">Actualizado</span>
+    <button onclick="borrarDatosGuardados()" title="Resetear datos guardados"
+      style="font-size:11px;color:var(--text-3);background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:'DM Sans',sans-serif;">⚠ Reset</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- NAVEGACIÓN PRINCIPAL: 3 secciones -->
+  <div class="main-nav">
+    <button class="main-tab active" onclick="showMain('mercado', this)">
+      <span class="main-tab-icon">📊</span>
+      <span class="main-tab-label">Análisis de mercado</span>
+    </button>
+    <button class="main-tab" onclick="showMain('proyectos', this)">
+      <span class="main-tab-icon">🏗</span>
+      <span class="main-tab-label">Proyectos</span>
+    </button>
+    <button class="main-tab" onclick="showMain('resumen', this)">
+      <span class="main-tab-icon">⚡</span>
+      <span class="main-tab-label">Resumen</span>
+    </button>
+    <button class="main-tab" onclick="showMain('agentes', this)">
+      <span class="main-tab-icon">👥</span>
+      <span class="main-tab-label">Agentes</span>
+    </button>
+    <button class="main-tab" onclick="showMain('marketing', this)">
+      <span class="main-tab-icon">🎨</span>
+      <span class="main-tab-label">Marketing</span>
+    </button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 1: ANÁLISIS DE MERCADO                               -->
+  <!-- ============================================================ -->
+  <div class="main-section on" id="main-mercado">
+    <div class="section-header">
+      <div class="section-title">Análisis de mercado</div>
+      <div class="section-sub">Indicadores macroeconómicos clave · Argentina · Datos al último disponible</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('inflacion',this,'mercado')"><span class="dot"></span> Inflación</button>
+      <button class="tab" onclick="showTab('salarios',this,'mercado')"><span class="dot"></span> Salario real</button>
+      <button class="tab" onclick="showTab('creditos',this,'mercado')"><span class="dot"></span> Créditos hipotecarios</button>
+      <button class="tab" onclick="showTab('escrituras',this,'mercado')"><span class="dot"></span> Escrituras</button>
+      <button class="tab" onclick="showTab('precios',this,'mercado')"><span class="dot"></span> Precio m²</button>
+      <button class="tab" onclick="showTab('uva',this,'mercado')"><span class="dot"></span> UVA</button>
+      <button class="tab" onclick="showTab('riesgo',this,'mercado')"><span class="dot"></span> Riesgo país</button>
+      <button class="tab" onclick="showTab('dolar',this,'mercado')"><span class="dot"></span> Tipo de cambio</button>
+      <button class="tab" onclick="showTab('cac',this,'mercado')"><span class="dot"></span> Índice CAC</button>
+    </div>
+
+  <!-- ======================== INFLACION ======================== -->
+  <div class="section on" id="tab-inflacion">
+
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">IPC mensual — abr 2026</div>
+        <div class="value" id="ipc-valor">2,6%</div>
+        <span class="badge badge-down">↓ vs 3,4% mar</span>
+      </div>
+      <div class="mc">
+        <div class="label">Acumulado 2026</div>
+        <div class="value">11,9%</div>
+        <span class="badge badge-neu">ene – abr 2026</span>
+      </div>
+      <div class="mc">
+        <div class="label">Interanual abr 2026</div>
+        <div class="value">32,4%</div>
+        <span class="badge badge-down">↓ vs 55,9% abr 25</span>
+      </div>
+      <div class="mc">
+        <div class="label">Proyección REM BCRA 2026</div>
+        <div class="value">30,5%</div>
+        <span class="badge badge-neu">cierre anual</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">IPC mensual — INDEC</div>
+      <div class="cs">Variación % mensual · may 2025 – abr 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#D85A30"></span>IPC general</span>
+        <span style="align-items:center;"><span style="width:18px;height:2px;background:#185FA5;border-radius:0;display:inline-block;margin-right:6px;"></span>Promedio período</span>
+      </div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartInflacion" role="img" aria-label="Inflación mensual Argentina IPC INDEC mayo 2025 a abril 2026">May25:3.3 Jun25:2.7 Jul25:2.7 Ago25:3.0 Sep25:2.9 Oct25:2.3 Nov25:2.4 Dic25:2.7 Ene26:2.9 Feb26:2.9 Mar26:3.4 Abr26:2.6</canvas>
+      </div>
+    </div>
+    <p class="note" id="ipc-note">Fuente: INDEC — IPC nacional (Base dic 2016=100). Próxima publicación: 11 jun 2026 · <span style="color:var(--green);font-weight:500;">Se actualiza automáticamente al abrir el panel</span></p>
+  </div>
+
+  <!-- ======================== SALARIOS ======================== -->
+  <div class="section" id="tab-salarios">
+
+    <div class="alert">
+      ⚠ El sector privado registrado acumula 6 meses consecutivos con variación nominal por debajo de la inflación (oct 25–mar 26). El IS total empató con el IPC en marzo 2026 por primera vez desde agosto 2025, impulsado por el sector público (+5,0%).
+    </div>
+
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">IS total — mar 2026</div>
+        <div class="value">+3,4%</div>
+        <span class="badge badge-down">↑ empata con IPC 3,4%</span>
+      </div>
+      <div class="mc">
+        <div class="label">Privado registrado — mar 2026</div>
+        <div class="value">+2,1%</div>
+        <span class="badge badge-up">↓ bajo inflación 3,4%</span>
+      </div>
+      <div class="mc">
+        <div class="label">Sector público — mar 2026</div>
+        <div class="value">+5,0%</div>
+        <span class="badge badge-down">↑ supera inflación</span>
+      </div>
+      <div class="mc">
+        <div class="label">IS interanual — mar 2026</div>
+        <div class="value">+36,4%</div>
+        <span class="badge badge-neu">vs IPC i.a. 32,6%</span>
+      </div>
+    </div>
+    <div class="metrics" style="margin-top:-8px;">
+      <div class="mc" style="border-left:3px solid var(--purple);">
+        <div class="label">Acumulado IS total 2026 (ene–mar)</div>
+        <div class="value">+8,6%</div>
+        <span class="badge badge-up">vs IPC acum. 9,4%</span>
+      </div>
+      <div class="mc" style="border-left:3px solid var(--purple);">
+        <div class="label">Acumulado priv. registrado 2026</div>
+        <div class="value">+5,9%</div>
+        <span class="badge badge-up">vs IPC acum. 9,4%</span>
+      </div>
+      <div class="mc" style="border-left:3px solid var(--purple);">
+        <div class="label">Acumulado sector público 2026</div>
+        <div class="value">+9,4%</div>
+        <span class="badge badge-neu">empata con IPC acum.</span>
+      </div>
+      <div class="mc" style="border-left:3px solid var(--purple);">
+        <div class="label">Pérdida real acum. priv. reg. 2026</div>
+        <div class="value">−3,2 pp</div>
+        <span class="badge badge-up">ene–mar vs inflación</span>
+      </div>
+    </div>
+
+    <!-- Subtabs -->
+    <div class="subtabs">
+      <button class="stab active" onclick="showSub('nominal',this)">Nominal vs inflación</button>
+      <button class="stab" onclick="showSub('real',this)">Variación real</button>
+      <button class="stab" onclick="showSub('tabla',this)">Tabla completa</button>
+    </div>
+
+    <div class="subview on" id="sub-nominal">
+      <div class="chart-card">
+        <div class="ct">IS total y privado registrado vs IPC</div>
+        <div class="cs">Variación % mensual · may 2025 – mar 2026 · Fuente: INDEC IS</div>
+        <div class="legend">
+          <span><span class="ld" style="background:#0F6E56"></span>IS total</span>
+          <span><span class="ld" style="background:#534AB7"></span>Privado registrado</span>
+          <span style="align-items:center;"><span style="width:18px;height:2px;background:#D85A30;border-radius:0;display:inline-block;margin-right:6px;border-top:2px dashed #D85A30;"></span>IPC inflación</span>
+        </div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="chartNominal" role="img" aria-label="IS total y privado registrado vs IPC mensual Argentina 2025-2026">IS total mensual comparado con inflación IPC.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="subview" id="sub-real">
+      <div class="chart-card">
+        <div class="ct">Variación real mensual del salario (IS total − IPC)</div>
+        <div class="cs">Puntos porcentuales · may 2025 – mar 2026</div>
+        <div class="legend">
+          <span><span class="ld" style="background:#0F6E56"></span>Ganancia real (IS &gt; IPC)</span>
+          <span><span class="ld" style="background:#D85A30"></span>Pérdida real (IS &lt; IPC)</span>
+        </div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="chartReal" role="img" aria-label="Variación real mensual del salario Argentina mayo 2025 a marzo 2026">Ganancia en mayo y agosto 2025, pérdida en los demás meses.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="subview" id="sub-tabla">
+      <div class="chart-card">
+        <div class="ct">Serie completa — Índice de Salarios INDEC</div>
+        <div class="cs">Variación mensual % · may 2025 – mar 2026</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th>IS total</th>
+                <th>Priv. registrado</th>
+                <th>Sector público</th>
+                <th>IPC</th>
+                <th>Var. real</th>
+                <th>Acum. IS 2026</th>
+                <th>Acum. IPC 2026</th>
+              </tr>
+            </thead>
+            <tbody id="tblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">Fuente: INDEC — Informes de prensa IS. Último dato: marzo 2026 (pub. 20 may 2026). Próximo: ~24 jun 2026</p>
+  </div>
+
+  <!-- ======================== CREDITOS ======================== -->
+  <div class="section" id="tab-creditos">
+
+    <div class="alert">
+      ⚠ Los desembolsos hipotecarios muestran caída interanual sostenida en 2026. En abril se otorgaron USD 122M vs USD 280M en abr 2025. Sin embargo el stock de cartera hipotecaria total sigue creciendo en términos reales.
+    </div>
+
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">Desembolsos — abr 2026</div>
+        <div class="value">USD 122M</div>
+        <span class="badge badge-up">↓ −56% vs abr 25</span>
+      </div>
+      <div class="mc">
+        <div class="label">Total otorgados en 2025</div>
+        <div class="value">44.305</div>
+        <span class="badge badge-down">4° mejor año desde 2004</span>
+      </div>
+      <div class="mc">
+        <div class="label">Tasa UVA — Bco. Nación</div>
+        <div class="value">6% TNA</div>
+        <span class="badge badge-neu">+ ajuste UVA mensual</span>
+      </div>
+      <div class="mc">
+        <div class="label">Var. real cartera (abr 26)</div>
+        <div class="value">+0,7%</div>
+        <span class="badge badge-warn">desaceleración</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">Desembolsos hipotecarios mensuales</div>
+      <div class="cs">Millones de USD · may 2025 – abr 2026 · Fuente: Empiria / BCRA</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#185FA5"></span>2025</span>
+        <span><span class="ld" style="background:#85B7EB"></span>2026</span>
+      </div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartCreditos" role="img" aria-label="Desembolsos hipotecarios mensuales Argentina en millones de dólares 2025 2026">Pico en 2025 y caída sostenida en 2026.</canvas>
+      </div>
+    </div>
+    <p class="note">Fuente: Empiria Consultores en base a BCRA. Flujo mensual estimado sobre saldo de cartera hipotecaria.</p>
+  </div>
+
+  <!-- ======================== ESCRITURAS ======================== -->
+  <div class="section" id="tab-escrituras">
+
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">Escrituras CABA — abr 2026</div>
+        <div class="value">5.472</div>
+        <span class="badge badge-neu">= empate técnico i.a.</span>
+      </div>
+      <div class="mc">
+        <div class="label">Con hipoteca — abr 2026</div>
+        <div class="value">609</div>
+        <span class="badge badge-up">↓ −48,9% i.a.</span>
+      </div>
+      <div class="mc">
+        <div class="label">Valor promedio CABA</div>
+        <div class="value">USD 111.857</div>
+        <span class="badge badge-neu">abr 2026</span>
+      </div>
+      <div class="mc">
+        <div class="label">Escrituras totales 2025</div>
+        <div class="value">69.461</div>
+        <span class="badge badge-down">5° mejor año histórico</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="ct">Escrituras totales — CABA</div>
+        <div class="cs">may 2025 – mar 2026 · Colegio Escribanos</div>
+        <div class="legend">
+          <span><span class="ld" style="background:#534AB7"></span>2025</span>
+          <span><span class="ld" style="background:#AFA9EC"></span>2026</span>
+        </div>
+        <div class="chart-wrap" style="height:240px;">
+          <canvas id="chartEscrituras" role="img" aria-label="Total escrituras mensuales CABA mayo 2025 a marzo 2026">Escrituras CABA con recuperación interanual en marzo 2026.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="ct">Escrituras con hipoteca — CABA</div>
+        <div class="cs">may 2025 – mar 2026 · Colegio Escribanos</div>
+        <div class="legend">
+          <span><span class="ld" style="background:#D85A30"></span>2025</span>
+          <span><span class="ld" style="background:#F0997B"></span>2026</span>
+        </div>
+        <div class="chart-wrap" style="height:240px;">
+          <canvas id="chartHipotecas" role="img" aria-label="Escrituras con hipoteca CABA mayo 2025 a marzo 2026">Caída interanual de hipotecas en 2026 frente al boom de 2025.</canvas>
+        </div>
+      </div>
+    </div>
+    <p class="note">Fuente: Colegio de Escribanos CABA. Último dato: abr 2026 (pub. 26 may 2026). Próximo: ~25 jun 2026</p>
+  </div>
+
+  <!-- ======================== PRECIO M2 ======================== -->
+  <div class="section" id="tab-precios">
+
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">Precio medio CABA — abr 2026</div>
+        <div class="value">USD 2.460</div>
+        <span class="badge badge-neu">= sin cambio mensual</span>
+      </div>
+      <div class="mc">
+        <div class="label">Var. acumulada 2026</div>
+        <div class="value">+0,4%</div>
+        <span class="badge badge-up">↓ vs +3,1% en 2025</span>
+      </div>
+      <div class="mc">
+        <div class="label">Var. interanual abr 2026</div>
+        <div class="value">+2,2%</div>
+        <span class="badge badge-neu">el menor en 24 meses</span>
+      </div>
+      <div class="mc">
+        <div class="label">Vs máximo histórico</div>
+        <div class="value">−12,2%</div>
+        <span class="badge badge-up">por debajo del pico</span>
+      </div>
+    </div>
+
+    <div class="metrics" style="margin-top:-8px;">
+      <div class="mc">
+        <div class="label">Monoambiente 40 m²</div>
+        <div class="value">USD 108.377</div>
+        <span class="badge badge-neu">promedio CABA</span>
+      </div>
+      <div class="mc">
+        <div class="label">2 ambientes 50 m²</div>
+        <div class="value">USD 130.295</div>
+        <span class="badge badge-neu">promedio CABA</span>
+      </div>
+      <div class="mc">
+        <div class="label">3 ambientes 70 m²</div>
+        <div class="value">USD 179.134</div>
+        <span class="badge badge-neu">promedio CABA</span>
+      </div>
+      <div class="mc">
+        <div class="label">Barrios con suba mensual</div>
+        <div class="value">48%</div>
+        <span class="badge badge-up">↓ vs 90% en jun 2024</span>
+      </div>
+    </div>
+
+    <!-- Ranking horizontal de barrios -->
+    <div class="chart-card">
+      <div class="ct">Precio por m² por barrio — departamentos en venta</div>
+      <div class="cs">USD/m² · Dato abril 2026 · Fuente: Zonaprop</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#185FA5"></span>Precio USD/m²</span>
+        <span style="align-items:center;"><span style="width:18px;height:2px;background:#D85A30;border-radius:0;display:inline-block;margin-right:6px;border-top:2px dashed #D85A30;"></span>Promedio CABA $2.460</span>
+      </div>
+      <div class="chart-wrap" style="height:420px;">
+        <canvas id="chartBarrios" role="img" aria-label="Precio m2 por barrio CABA en USD departamentos en venta abril 2026">Puerto Madero el más caro, Lugano el más económico.</canvas>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="ct">Barrios con mayor suba interanual</div>
+        <div class="cs">Variación % abr 2025 → abr 2026 · Zonaprop</div>
+        <div class="legend"><span><span class="ld" style="background:#0F6E56"></span>Suba interanual</span></div>
+        <div class="chart-wrap" style="height:240px;">
+          <canvas id="chartSuba" role="img" aria-label="Barrios CABA con mayor suba de precio interanual abril 2026">Top 8 barrios con mayor incremento interanual según Zonaprop.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="ct">Barrios con mayor baja interanual</div>
+        <div class="cs">Variación % abr 2025 → abr 2026 · Zonaprop</div>
+        <div class="legend"><span><span class="ld" style="background:#D85A30"></span>Baja interanual</span></div>
+        <div class="chart-wrap" style="height:240px;">
+          <canvas id="chartBaja" role="img" aria-label="Barrios CABA con mayor baja de precio interanual abril 2026">Barrios con caída de precio interanual según Zonaprop.</canvas>
+        </div>
+      </div>
+    </div>
+    <p class="note">Fuente: Zonaprop — Índice de precios de publicación. Precios de oferta, no de cierre de operación. Último dato: abril 2026 (pub. 15 may 2026)</p>
+  </div>
+
+  <!-- ======================== UVA ======================== -->
+  <div class="section" id="tab-uva">
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">Valor UVA — <span id="uva-fecha">30 may 2026</span></div>
+        <div class="value" id="uva-valor">$1.969</div>
+        <span class="badge badge-neu">+2,9% vs mes anterior</span>
+      </div>
+      <div class="mc">
+        <div class="label">Var. acumulada 2026</div>
+        <div class="value">+11,9%</div>
+        <span class="badge badge-up">= IPC acumulado</span>
+      </div>
+      <div class="mc">
+        <div class="label">Var. interanual</div>
+        <div class="value">+32,6%</div>
+        <span class="badge badge-neu">may 25 → may 26</span>
+      </div>
+      <div class="mc">
+        <div class="label">Valor UVA dic 2025</div>
+        <div class="value">$1.758</div>
+        <span class="badge badge-neu">base comparación 2026</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Evolución del valor UVA</div>
+      <div class="cs">Valor en $ al cierre de cada mes · may 2025 – may 2026 · Fuente: BCRA</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#185FA5"></span>2025</span>
+        <span><span class="ld" style="background:#85B7EB"></span>2026</span>
+      </div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartUVA" role="img" aria-label="Evolución valor UVA en pesos Argentina mayo 2025 a mayo 2026">UVA sube sostenidamente tracking la inflación desde $1.330 en mayo 2025 hasta $1.969 en mayo 2026.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Variación mensual UVA vs IPC</div>
+      <div class="cs">Ambas series deben coincidir ya que la UVA trackea el CER/inflación · may 2025 – abr 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#185FA5"></span>UVA % mensual</span>
+        <span><span class="ld" style="background:#D85A30; border-radius:0; height:3px; width:16px;"></span>IPC mensual</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="chartUVAvar" role="img" aria-label="Variación mensual UVA versus IPC Argentina">UVA y IPC evolucionan en paralelo, confirmando el ajuste por inflación.</canvas>
+      </div>
+    </div>
+    <p class="note">Fuente: BCRA — Serie diaria UVA. Valor al primer día hábil de cada mes. Dato mayo 2026: $1.969,47 al 30/05/2026</p>
+  </div>
+
+  <!-- ======================== RIESGO PAIS ======================== -->
+  <div class="section" id="tab-riesgo">
+    <div class="alert">
+      ⚠ El riesgo país tuvo un año 2025 de extrema volatilidad, con un pico de 1.456 pb en septiembre. En 2026 mostró compresión sostenida: cerró hoy 2 de junio en 488 pb, su nivel más bajo en 4 meses, tras el repunte a 587 pb de abril por turbulencia global.
+    </div>
+    <div class="metrics">
+      <div class="mc">
+        <div class="label">Riesgo país — <span id="riesgo-fecha">2 jun 2026</span></div>
+        <div class="value" id="riesgo-valor">488 pb</div>
+        <span class="badge badge-down" id="riesgo-badge">↓ mínimo 4 meses</span>
+      </div>
+      <div class="mc">
+        <div class="label">Mínimo 2026</div>
+        <div class="value">488 pb</div>
+        <span class="badge badge-neu">2 jun 2026</span>
+      </div>
+      <div class="mc">
+        <div class="label">Máximo 2026</div>
+        <div class="value">587 pb</div>
+        <span class="badge badge-up">28 abr 2026</span>
+      </div>
+      <div class="mc">
+        <div class="label">Cierre 2025</div>
+        <div class="value">571 pb</div>
+        <span class="badge badge-neu">dic 2025</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="ct">Evolución riesgo país — EMBI+ JP Morgan</div>
+      <div class="cs">Cierre mensual en puntos básicos · may 2025 – jun 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#534AB7"></span>2025 (alta volatilidad)</span>
+        <span><span class="ld" style="background:#AFA9EC"></span>2026 (compresión)</span>
+      </div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartRiesgo" role="img" aria-label="Evolución riesgo país Argentina mayo 2025 a mayo 2026">Pico en septiembre 2025 con 1456 puntos básicos, luego compresión acelerada hasta 493 en mayo 2026.</canvas>
+      </div>
+    </div>
+    <p class="note">Fuente: JP Morgan EMBI+ / Rava Bursátil / Infobae. Valores de cierre mensual aproximados.</p>
+  </div>
+
+  <!-- ======================== TIPO DE CAMBIO ======================== -->
+  <div class="section" id="tab-dolar">
+    <div class="metrics">
+      <div class="mc" style="border-top:3px solid #185FA5;">
+        <div class="label">Dólar oficial — 3 jun 2026</div>
+        <div class="value" id="dolar-oficial">$1.455</div>
+        <span class="badge badge-up" id="dolar-oficial-badge">+$5 vs ayer</span>
+      </div>
+      <div class="mc" style="border-top:3px solid #534AB7;">
+        <div class="label">Dólar blue — 3 jun 2026</div>
+        <div class="value" id="dolar-blue">$1.435</div>
+        <span class="badge badge-neu" id="dolar-blue-badge">brecha −1,4%</span>
+      </div>
+      <div class="mc" style="border-top:3px solid #0F6E56;">
+        <div class="label">Dólar MEP — 3 jun 2026</div>
+        <div class="value" id="dolar-mep">$1.457</div>
+        <span class="badge badge-neu">bolsa legal</span>
+      </div>
+      <div class="mc" style="border-top:3px solid #D85A30;">
+        <div class="label">Dólar CCL — 3 jun 2026</div>
+        <div class="value" id="dolar-ccl">$1.510</div>
+        <span class="badge badge-warn">+3,8% vs oficial</span>
+      </div>
+      <div class="mc">
+        <div class="label">Brecha blue/oficial</div>
+        <div class="value" id="dolar-brecha">−1,4%</div>
+        <span class="badge badge-down">↓ mínima histórica</span>
+      </div>
+      <div class="mc">
+        <div class="label">Var. oficial acum. 2026</div>
+        <div class="value">+10,3%</div>
+        <span class="badge badge-neu">ene–jun 2026</span>
+      </div>
+    </div>
+
+    <div class="alert" style="background:var(--blue-light);border-color:rgba(24,95,165,0.2);color:var(--blue);">
+      💡 Con brecha en −1,4%, el blue cotiza <strong>por debajo del oficial</strong> — situación inédita que refleja alta oferta en el mercado informal. Las operaciones inmobiliarias pactadas en MEP se benefician del contexto cambiario actual.
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">Evolución tipos de cambio</div>
+      <div class="cs">Cierre mensual en $ · may 2025 – jun 2026 · Fuente: dolarito.ar / BCRA</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#185FA5"></span>Oficial</span>
+        <span><span class="ld" style="background:#534AB7"></span>Blue</span>
+        <span><span class="ld" style="background:#0F6E56"></span>MEP</span>
+        <span><span class="ld" style="background:#D85A30"></span>CCL</span>
+      </div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartDolar" role="img" aria-label="Evolución tipos de cambio Argentina mayo 2025 a junio 2026"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">Brecha cambiaria blue vs oficial</div>
+      <div class="cs">% de diferencia mensual · may 2025 – jun 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#534AB7"></span>Brecha %</span>
+        <span style="align-items:center;"><span style="width:18px;height:2px;background:#D85A30;display:inline-block;margin-right:6px;"></span>Cero (paridad)</span>
+      </div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartBrecha" role="img" aria-label="Brecha cambiaria blue vs oficial Argentina mayo 2025 a junio 2026"></canvas>
+      </div>
+    </div>
+    <p class="note">Fuente: dolarito.ar / BCRA. Los valores se actualizan automáticamente al abrir el panel vía API pública. Datos al 3 jun 2026.</p>
+  </div>
+
+  <!-- ======================== ÍNDICE CAC ======================== -->
+  <div class="section" id="tab-cac">
+    <div class="metrics">
+      <div class="mc" style="border-top:3px solid #BA7517;">
+        <div class="label">CAC general — abr 2026</div>
+        <div class="value">+3,7%</div>
+        <span class="badge badge-warn">↑ vs 1,6% mar</span>
+      </div>
+      <div class="mc" style="border-top:3px solid #BA7517;">
+        <div class="label">Acumulado CAC 2026</div>
+        <div class="value">+9,1%</div>
+        <span class="badge badge-warn">ene–abr 2026</span>
+      </div>
+      <div class="mc">
+        <div class="label">Materiales — abr 2026</div>
+        <div class="value">+3,0%</div>
+        <span class="badge badge-neu">índice 22.870 pts</span>
+      </div>
+      <div class="mc">
+        <div class="label">Mano de obra — abr 2026</div>
+        <div class="value">+5,0%</div>
+        <span class="badge badge-up">índice 17.009 pts</span>
+      </div>
+      <div class="mc">
+        <div class="label">Índice general — abr 2026</div>
+        <div class="value">20.493</div>
+        <span class="badge badge-neu">puntos CAMARCO</span>
+      </div>
+      <div class="mc">
+        <div class="label">CAC vs IPC (abr 2026)</div>
+        <div class="value">+1,1 pp</div>
+        <span class="badge badge-up">CAC supera inflación</span>
+      </div>
+    </div>
+
+    <div class="alert">
+      ⚠ En abril el CAC (+3,7%) superó al IPC (+2,6%) por 1,1 puntos, impulsado principalmente por la mano de obra (+5,0% por paritaria UOCRA homologada el 7 de abril). El acumulado 2026 del CAC (+9,1%) ya supera al IPC acumulado (+9,4%), lo que encarece los proyectos en pozo.
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="ct">CAC general vs IPC mensual</div>
+        <div class="cs">Variación % · may 2025 – abr 2026 · Fuente: CAMARCO / INDEC</div>
+        <div class="legend">
+          <span><span class="ld" style="background:#BA7517"></span>CAC general</span>
+          <span><span class="ld" style="background:#D85A30; border-radius:0; height:3px; width:16px;"></span>IPC inflación</span>
+        </div>
+        <div class="chart-wrap" style="height:250px;">
+          <canvas id="chartCAC" role="img" aria-label="CAC general vs IPC mensual Argentina mayo 2025 a abril 2026"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="ct">Materiales vs mano de obra</div>
+        <div class="cs">Variación % mensual · may 2025 – abr 2026</div>
+        <div class="legend">
+          <span><span class="ld" style="background:#185FA5"></span>Materiales</span>
+          <span><span class="ld" style="background:#0F6E56"></span>Mano de obra</span>
+        </div>
+        <div class="chart-wrap" style="height:250px;">
+          <canvas id="chartCACcomp" role="img" aria-label="Materiales vs mano de obra construcción Argentina mayo 2025 a abril 2026"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">CAC acumulado 2026 vs IPC acumulado 2026</div>
+      <div class="cs">Base 100 = dic 2025 · ene – abr 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#BA7517"></span>CAC acumulado</span>
+        <span><span class="ld" style="background:#D85A30"></span>IPC acumulado</span>
+        <span><span class="ld" style="background:#0F6E56"></span>Mano de obra acum.</span>
+        <span><span class="ld" style="background:#185FA5"></span>Materiales acum.</span>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="chartCACacum" role="img" aria-label="CAC acumulado 2026 vs IPC acumulado"></canvas>
+      </div>
+    </div>
+    <p class="note">Fuente: CAMARCO — Indicador del costo de la construcción. Último dato: abril 2026 (pub. 21 may 2026). Próximo: ~25 jun 2026 (dato mayo 2026)</p>
+  </div>
+
+  </div><!-- /main-mercado -->
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 2: PROYECTOS                                         -->
+  <!-- ============================================================ -->
+  <div class="main-section" id="main-proyectos">
+    <div class="section-header">
+      <div class="section-title">Proyectos</div>
+      <div class="section-sub">Gestión de unidades por emprendimiento · Asistente con IA multiproyecto</div>
+    </div>
+
+    <!-- Barra superior: selector + acciones -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <select id="proyectoSelector" onchange="cambiarProyecto(this.value)"
+          style="font-size:14px;font-weight:500;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;min-width:220px;cursor:pointer;">
+        </select>
+        <button id="btnNuevo" onclick="toggleNuevoProyecto()"
+          style="padding:8px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">
+          + Nuevo proyecto
+        </button>
+        <div id="nuevoProyWrap" style="display:none;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border-strong);border-radius:var(--radius);padding:8px 12px;">
+          <span style="font-size:12px;color:var(--text-3);white-space:nowrap;font-weight:500;">Nombre:</span>
+          <input id="nuevoProyNombre" type="text" placeholder="ej: Torre Palermo"
+            onkeydown="if(event.key==='Enter')confirmarNuevoProyecto()"
+            style="padding:7px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;width:200px;outline:none;">
+          <button onclick="confirmarNuevoProyecto()"
+            style="padding:7px 16px;font-size:12px;font-weight:500;border:1px solid var(--green);border-radius:6px;background:var(--green-light);color:var(--green);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;">
+            ✓ Crear
+          </button>
+          <button onclick="cancelarNuevoProyecto()"
+            style="padding:7px 10px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text-3);cursor:pointer;font-family:'DM Sans',sans-serif;">
+            ✕
+          </button>
+        </div>
+        <button onclick="eliminarProyecto()"
+          style="padding:8px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--red);cursor:pointer;font-family:'DM Sans',sans-serif;">🗑 Eliminar</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="exportarTodo()" style="padding:7px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">⬇ Exportar todos</button>
+        <button onclick="document.getElementById('importFile').click()" style="padding:7px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">⬆ Importar</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importarTodo(event)">
+      </div>
+    </div>
+
+    <!-- Resumen global -->
+    <div style="background:var(--surface2);border-radius:var(--radius);padding:14px 18px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+      <span style="font-size:11px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;">Todos los proyectos:</span>
+      <span style="font-size:13px;color:var(--text);">📦 <strong id="gTotal">0</strong> unidades</span>
+      <span style="font-size:13px;color:var(--green);">✅ <strong id="gDisp">0</strong> disponibles</span>
+      <span style="font-size:13px;color:var(--amber);">🔒 <strong id="gRes">0</strong> reservadas</span>
+      <span style="font-size:13px;color:var(--red);">❌ <strong id="gVend">0</strong> vendidas</span>
+      <span style="font-size:13px;color:var(--text-2);">💰 <strong id="gProm">—</strong> precio prom.</span>
+    </div>
+
+    <!-- Métricas proyecto activo -->
+    <div class="metrics" style="margin-bottom:16px;">
+      <div class="mc"><div class="label">Unidades en este proyecto</div><div class="value" id="mTotal">0</div></div>
+      <div class="mc"><div class="label">Disponibles</div><div class="value pos" id="mDisp">0</div></div>
+      <div class="mc"><div class="label">Reservadas</div><div class="value" style="color:var(--amber)" id="mRes">0</div></div>
+      <div class="mc"><div class="label">Vendidas</div><div class="value neg" id="mVend">0</div></div>
+      <div class="mc"><div class="label">% Comercializado</div><div class="value" id="mPorc">0%</div></div>
+      <div class="mc"><div class="label">Precio promedio</div><div class="value" id="mProm">—</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <!-- FORMULARIO -->
+      <div class="chart-card" style="margin-bottom:0;">
+        <div class="ct">Cargar unidad</div>
+        <div class="cs" id="formSubtitulo">Proyecto activo: —</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">PISO</label>
+            <input id="fPiso" type="number" min="0" placeholder="ej: 3" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;"></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">UNIDAD</label>
+            <input id="fUnidad" type="text" placeholder="ej: A, 01, 3B" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;"></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">AMBIENTES</label>
+            <select id="fAmbientes" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;">
+              <option value="1">Monoambiente</option><option value="2">2 ambientes</option><option value="3" selected>3 ambientes</option><option value="4">4 ambientes</option><option value="5">5+</option></select></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">M²</label>
+            <input id="fM2" type="number" min="0" placeholder="ej: 65" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;"></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">PRECIO (USD)</label>
+            <input id="fPrecio" type="number" min="0" placeholder="ej: 145000" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;"></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">ORIENTACIÓN</label>
+            <select id="fOrientacion" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;">
+              <option>Norte</option><option>Sur</option><option>Este</option><option>Oeste</option><option>Noreste</option><option>Noroeste</option><option>Sureste</option><option>Suroeste</option></select></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">COCHERA</label>
+            <select id="fCochera" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;">
+              <option value="No">Sin cochera</option><option value="Sí">Con cochera</option></select></div>
+          <div><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">TERRAZA / BALCÓN</label>
+            <select id="fTerraza" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;">
+              <option value="No">Sin terraza/balcón</option><option value="Balcón">Balcón</option><option value="Terraza">Terraza</option></select></div>
+          <div style="grid-column:1/-1;"><label style="font-size:11px;color:var(--text-3);font-weight:500;display:block;margin-bottom:4px;">ESTADO</label>
+            <select id="fEstado" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;">
+              <option value="Disponible">Disponible</option><option value="Reservada">Reservada</option><option value="Vendida">Vendida</option></select></div>
+        </div>
+        <button onclick="agregarUnidad()" style="width:100%;padding:10px;background:var(--text);color:#fff;border:none;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;">+ Agregar unidad</button>
+      </div>
+
+      <!-- CHATBOT -->
+      <div class="chart-card" style="margin-bottom:0;display:flex;flex-direction:column;">
+        <div class="ct">Asistente multiproyecto</div>
+        <div class="cs">Tiene acceso a todos los proyectos cargados</div>
+        <div id="chatMessages" style="flex:1;min-height:280px;max-height:320px;overflow-y:auto;background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
+          <div style="align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:8px 8px 8px 2px;padding:10px 12px;font-size:13px;color:var(--text);max-width:90%;line-height:1.6;">
+            Hola 👋 Tengo acceso a <strong>todos tus proyectos</strong>. Podés preguntarme:<br><br>
+            • <em>"¿Qué disponibles de 3 ambientes hay en Torre Palermo?"</em><br>
+            • <em>"Comparame los precios por m² entre proyectos"</em><br>
+            • <em>"¿Cuál proyecto tiene más unidades libres?"</em>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatInput" type="text" placeholder="Consultá sobre cualquier proyecto..." onkeydown="if(event.key==='Enter')enviarChat()"
+            style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;outline:none;">
+          <button onclick="enviarChat()" style="padding:9px 16px;background:var(--text);color:#fff;border:none;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;">Enviar</button>
+        </div>
+        <div id="chatLoading" style="display:none;font-size:11px;color:var(--text-3);margin-top:6px;font-family:'DM Mono',monospace;">Consultando todos los proyectos...</div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+      <span style="font-size:12px;color:var(--text-3);font-weight:500;">Filtrar:</span>
+      <button class="filtro-btn active" onclick="filtrarTabla('todos',this)">Todos</button>
+      <button class="filtro-btn" onclick="filtrarTabla('Disponible',this)">Disponibles</button>
+      <button class="filtro-btn" onclick="filtrarTabla('Reservada',this)">Reservadas</button>
+      <button class="filtro-btn" onclick="filtrarTabla('Vendida',this)">Vendidas</button>
+    </div>
+
+    <!-- Tabla -->
+    <div class="chart-card">
+      <div class="ct">Listado de unidades — <span id="tablaProyNombre">—</span></div>
+      <div class="cs" id="tablaSubtitulo">Seleccioná un proyecto</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Piso</th><th>Unidad</th><th>Amb.</th><th>M²</th>
+            <th>Precio USD</th><th>USD/m²</th><th>Orient.</th>
+            <th>Cochera</th><th>Terraza</th><th>Estado</th><th></th>
+          </tr></thead>
+          <tbody id="tablaUnidades">
+            <tr><td colspan="11" style="text-align:center;color:var(--text-3);padding:24px;font-style:italic;">Creá o seleccioná un proyecto para comenzar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note">Los datos se guardan en el navegador. Usá "Exportar todos" para hacer un backup en JSON.</p>
+  </div><!-- /main-proyectos -->
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 3: RESUMEN                                           -->
+  <!-- ============================================================ -->
+  <div class="main-section" id="main-resumen">
+    <div class="section-header">
+      <div class="section-title">Resumen ejecutivo</div>
+      <div class="section-sub">Vista consolidada de todos los indicadores · Datos al último disponible</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
+      <div class="mc" style="border-top:3px solid var(--coral);">
+        <div class="label">IPC mensual</div><div class="value" id="resumen-ipc">2,6%</div>
+        <span class="badge badge-down">↓ vs 3,4% mar</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--coral);">
+        <div class="label">IPC interanual — abr 2026</div><div class="value">32,4%</div>
+        <span class="badge badge-down">↓ vs 55,9% abr 25</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--green);">
+        <div class="label">IS total — mar 2026</div><div class="value">+3,4%</div>
+        <span class="badge badge-neu">empata IPC</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--green);">
+        <div class="label">Acum. IS priv. reg. 2026</div><div class="value">+5,9%</div>
+        <span class="badge badge-up">vs IPC 9,4%</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--blue);">
+        <div class="label">Desembolsos hipot. — abr 26</div><div class="value">USD 122M</div>
+        <span class="badge badge-up">↓ −56% i.a.</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--purple);">
+        <div class="label">Escrituras CABA — abr 2026</div><div class="value">5.472</div>
+        <span class="badge badge-neu">= empate i.a.</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--purple);">
+        <div class="label">Hipotecas CABA — abr 2026</div><div class="value">609</div>
+        <span class="badge badge-up">↓ −48,9% i.a.</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--blue);">
+        <div class="label">Valor UVA</div><div class="value" id="resumen-uva">$1.969</div>
+        <span class="badge badge-neu">+11,9% acum.</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--amber);">
+        <div class="label">Riesgo país</div><div class="value" id="resumen-riesgo">488 pb</div>
+        <span class="badge badge-down">mínimo desde feb</span>
+      </div>
+      <div class="mc" style="border-top:3px solid var(--coral);">
+        <div class="label">Precio m² CABA — abr 2026</div><div class="value">USD 2.460</div>
+        <span class="badge badge-neu">+2,2% i.a.</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">IPC · IS total · UVA — evolución acumulada comparada</div>
+      <div class="cs">Base 100 = may 2025 · may 2025 – abr 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#D85A30"></span>IPC acumulado</span>
+        <span><span class="ld" style="background:#0F6E56"></span>IS total acumulado</span>
+        <span><span class="ld" style="background:#185FA5"></span>UVA acumulado</span>
+      </div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartResumen" role="img" aria-label="Comparación acumulada IPC IS total y UVA Argentina mayo 2025 a abril 2026"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="ct">Escrituras totales vs con hipoteca — CABA</div>
+      <div class="cs">Barras = total · Línea = con hipoteca · jun 2025 – abr 2026</div>
+      <div class="legend">
+        <span><span class="ld" style="background:#534AB7"></span>Escrituras totales</span>
+        <span><span class="ld" style="background:#D85A30; border-radius:0; height:3px; width:16px;"></span>Con hipoteca</span>
+      </div>
+      <div class="chart-wrap" style="height:260px;">
+        <canvas id="chartResumen2" role="img" aria-label="Escrituras totales versus con hipoteca CABA junio 2025 a abril 2026"></canvas>
+      </div>
+    </div>
+    <p class="note">Fuentes: INDEC (IPC, IS), BCRA (UVA), Colegio Escribanos CABA, Empiria/BCRA (créditos), Zonaprop (m²). Datos al último publicado.</p>
+  </div><!-- /main-resumen -->
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 4: AGENTES                                           -->
+  <!-- ============================================================ -->
+  <div class="main-section" id="main-agentes">
+    <div class="section-header">
+      <div class="section-title">Agentes</div>
+      <div class="section-sub">Rendimiento semanal del equipo · Solo visible para el administrador</div>
+    </div>
+
+    <!-- Barra de acciones -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="btnNuevoAgente" onclick="toggleNuevoAgente()"
+          style="padding:8px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">
+          + Nuevo agente
+        </button>
+        <div id="nuevoAgenteWrap" style="display:none;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border-strong);border-radius:var(--radius);padding:8px 12px;">
+          <span style="font-size:12px;color:var(--text-3);font-weight:500;">Nombre:</span>
+          <input id="nuevoAgenteNombre" type="text" placeholder="ej: Martín García"
+            onkeydown="if(event.key==='Enter')confirmarNuevoAgente()"
+            style="padding:7px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;width:200px;outline:none;">
+          <button onclick="confirmarNuevoAgente()"
+            style="padding:7px 16px;font-size:12px;font-weight:500;border:1px solid var(--green);border-radius:6px;background:var(--green-light);color:var(--green);cursor:pointer;font-family:'DM Sans',sans-serif;">✓ Agregar</button>
+          <button onclick="cancelarNuevoAgente()"
+            style="padding:7px 10px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text-3);cursor:pointer;font-family:'DM Sans',sans-serif;">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <select id="semanaSelector" onchange="renderAgentes()"
+          style="padding:7px 12px;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:'DM Mono',sans-serif;cursor:pointer;">
+        </select>
+        <button onclick="semanaAnterior()" style="padding:7px 12px;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">← Anterior</button>
+        <button onclick="semanaSiguiente()" style="padding:7px 12px;font-size:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">Siguiente →</button>
+        <button onclick="exportarAgentes()" style="padding:7px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">⬇ Exportar</button>
+      </div>
+    </div>
+
+    <!-- Métricas globales del equipo -->
+    <div class="metrics" style="margin-bottom:20px;">
+      <div class="mc">
+        <div class="label">Operaciones cerradas (semana)</div>
+        <div class="value" id="aMOpTotal">0</div>
+        <span class="badge badge-neu" id="aMOpBadge">equipo completo</span>
+      </div>
+      <div class="mc">
+        <div class="label">Monto total operado</div>
+        <div class="value" id="aMMonto">USD 0</div>
+        <span class="badge badge-neu">semana actual</span>
+      </div>
+      <div class="mc">
+        <div class="label">Consultas atendidas</div>
+        <div class="value" id="aMConsultas">0</div>
+        <span class="badge badge-neu">total equipo</span>
+      </div>
+      <div class="mc">
+        <div class="label">Propiedades captadas</div>
+        <div class="value" id="aMCaptadas">0</div>
+        <span class="badge badge-neu">total equipo</span>
+      </div>
+      <div class="mc">
+        <div class="label">Seguimientos activos</div>
+        <div class="value" id="aMSeguimientos">0</div>
+        <span class="badge badge-neu">total equipo</span>
+      </div>
+      <div class="mc">
+        <div class="label">Mejor agente (sem.)</div>
+        <div class="value" style="font-size:16px;" id="aMTop">—</div>
+        <span class="badge badge-down" id="aMTopVal">—</span>
+      </div>
+    </div>
+
+    <!-- Cards de agentes -->
+    <div id="agentesContainer" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:20px;">
+      <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-3);font-style:italic;font-size:14px;">
+        Agregá agentes con el botón "+ Nuevo agente" para comenzar.
+      </div>
+    </div>
+
+    <!-- Tabla comparativa semanal -->
+    <div class="chart-card" id="tablaAgentesWrap" style="display:none;">
+      <div class="ct">Comparativo semanal del equipo</div>
+      <div class="cs" id="tablaAgentesSub">Rendimiento por agente</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Agente</th>
+            <th>Operaciones</th>
+            <th>Monto USD</th>
+            <th>USD/op</th>
+            <th>Consultas</th>
+            <th>Seguimientos</th>
+            <th>Captadas</th>
+            <th>Score</th>
+          </tr></thead>
+          <tbody id="tablaAgentes"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Gráfico comparativo -->
+    <div class="chart-card" id="graficoAgentesWrap" style="display:none;margin-top:14px;">
+      <div class="ct">Rendimiento comparado — últimas 4 semanas</div>
+      <div class="cs">Operaciones cerradas por agente</div>
+      <div class="legend">
+        <span id="legendAgentes"></span>
+      </div>
+      <div class="chart-wrap" style="height:260px;">
+        <canvas id="chartAgentes" role="img" aria-label="Operaciones cerradas por agente últimas 4 semanas"></canvas>
+      </div>
+    </div>
+
+    <p class="note">Los datos se guardan en el navegador. Solo vos podés ver esta sección. Exportá regularmente para hacer backup.</p>
+  </div><!-- /main-agentes -->
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 5: MARKETING                                         -->
+  <!-- ============================================================ -->
+  <div class="main-section" id="main-marketing">
+    <div class="section-header">
+      <div class="section-title">Asistente de marketing</div>
+      <div class="section-sub">Generá posts, historias y mensajes para clientes con IA · Texto + imagen listos para usar</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:20px;align-items:start;">
+
+      <!-- PANEL IZQUIERDO: config + tipo de pieza -->
+      <div>
+        <!-- Selector de agente -->
+        <div class="chart-card" style="margin-bottom:14px;">
+          <div class="ct">¿Quién genera esta pieza?</div>
+          <div class="cs">Seleccioná el agente para personalizar el contenido</div>
+          <select id="mktAgente"
+            style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;margin-bottom:10px;">
+            <option value="">— Seleccionar agente —</option>
+          </select>
+          <input id="mktInmobiliaria" type="text" placeholder="Nombre de la inmobiliaria (ej: Grupo Inmobiliario Sur)"
+            style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;">
+        </div>
+
+        <!-- Tipo de pieza -->
+        <div class="chart-card" style="margin-bottom:14px;">
+          <div class="ct">Tipo de pieza</div>
+          <div class="cs">Seleccioná el formato que necesitás</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button class="mkt-tipo active" data-tipo="post_ig" onclick="selTipo(this)">
+              <span style="font-size:20px;">📸</span>
+              <span>Post Instagram</span>
+            </button>
+            <button class="mkt-tipo" data-tipo="historia_ig" onclick="selTipo(this)">
+              <span style="font-size:20px;">📱</span>
+              <span>Historia IG/FB</span>
+            </button>
+            <button class="mkt-tipo" data-tipo="whatsapp" onclick="selTipo(this)">
+              <span style="font-size:20px;">💬</span>
+              <span>Mensaje WhatsApp</span>
+            </button>
+            <button class="mkt-tipo" data-tipo="ficha" onclick="selTipo(this)">
+              <span style="font-size:20px;">📋</span>
+              <span>Ficha de propiedad</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Descripción de la propiedad -->
+        <div class="chart-card" style="margin-bottom:14px;">
+          <div class="ct">Describí la propiedad</div>
+          <div class="cs">Cuanto más detalle, mejor resultado</div>
+          <textarea id="mktDescripcion" rows="6" placeholder="Ej: Departamento 3 ambientes en Palermo Soho, piso 8, orientación norte, 75m², cocina integrada, balcón corrido, cochera, amenities (pileta, sum, gimnasio). Edificio a estrenar. Precio USD 195.000. Excelente luminosidad y vistas."
+            style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;resize:vertical;line-height:1.5;outline:none;"></textarea>
+
+          <!-- Chips de datos rápidos -->
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:11px;color:var(--text-3);align-self:center;">Agregar:</span>
+            <button class="chip-btn" onclick="agregarChip('en venta')">en venta</button>
+            <button class="chip-btn" onclick="agregarChip('en alquiler')">en alquiler</button>
+            <button class="chip-btn" onclick="agregarChip('a estrenar')">a estrenar</button>
+            <button class="chip-btn" onclick="agregarChip('cochera incluida')">cochera</button>
+            <button class="chip-btn" onclick="agregarChip('amenities')">amenities</button>
+            <button class="chip-btn" onclick="agregarChip('financiación disponible')">financiación</button>
+            <button class="chip-btn" onclick="agregarChip('apto crédito')">apto crédito</button>
+            <button class="chip-btn" onclick="agregarChip('terraza propia')">terraza</button>
+          </div>
+        </div>
+
+        <!-- Tono -->
+        <div class="chart-card" style="margin-bottom:14px;">
+          <div class="ct">Tono del mensaje</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="chip-btn active-chip" data-tono="profesional" onclick="selTono(this)">Profesional</button>
+            <button class="chip-btn" data-tono="cercano" onclick="selTono(this)">Cercano y cálido</button>
+            <button class="chip-btn" data-tono="urgente" onclick="selTono(this)">Urgente / oportunidad</button>
+            <button class="chip-btn" data-tono="premium" onclick="selTono(this)">Premium / exclusivo</button>
+          </div>
+        </div>
+
+        <button onclick="generarPieza()"
+          style="width:100%;padding:13px;background:var(--text);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:-0.01em;">
+          ✨ Generar pieza
+        </button>
+      </div>
+
+      <!-- PANEL DERECHO: resultado -->
+      <div>
+        <!-- Estado inicial -->
+        <div id="mktEstadoInicial" class="chart-card" style="text-align:center;padding:60px 20px;">
+          <div style="font-size:48px;margin-bottom:16px;">🎨</div>
+          <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:8px;">Tu asistente de marketing está listo</div>
+          <div style="font-size:13px;color:var(--text-3);line-height:1.6;">Completá los datos a la izquierda y hacé clic en<br><strong>"Generar pieza"</strong> para crear tu contenido</div>
+        </div>
+
+        <!-- Loading -->
+        <div id="mktLoading" style="display:none;" class="chart-card">
+          <div style="display:flex;flex-direction:column;align-items:center;padding:40px;gap:16px;">
+            <div id="mktLoadingSpinner" style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--text);border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+            <div id="mktLoadingMsg" style="font-size:13px;color:var(--text-2);">Generando tu pieza...</div>
+          </div>
+        </div>
+
+        <!-- Resultado texto -->
+        <div id="mktResultado" style="display:none;">
+          <div class="chart-card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div>
+                <div class="ct" id="mktResultTitulo">Post generado</div>
+                <div class="cs" id="mktResultSub">Listo para usar</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button onclick="copiarTexto()" style="padding:6px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">📋 Copiar</button>
+                <button onclick="regenerar()" style="padding:6px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">↺ Regenerar</button>
+              </div>
+            </div>
+            <!-- Texto generado -->
+            <div id="mktTexto" style="background:var(--surface2);border-radius:var(--radius);padding:16px;font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap;min-height:120px;"></div>
+
+            <!-- Hashtags si aplica -->
+            <div id="mktHashtagsWrap" style="display:none;margin-top:12px;">
+              <div style="font-size:11px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Hashtags sugeridos</div>
+              <div id="mktHashtags" style="font-size:12px;color:var(--blue);line-height:1.8;"></div>
+            </div>
+          </div>
+
+          <!-- Imagen generada -->
+          <div class="chart-card" id="mktImagenCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div>
+                <div class="ct">Imagen generada con IA</div>
+                <div class="cs">Podés usarla directamente o como base para Canva</div>
+              </div>
+              <button onclick="descargarImagen()" id="btnDescargarImg" style="display:none;padding:6px 14px;font-size:12px;font-weight:500;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:'DM Sans',sans-serif;">⬇ Descargar</button>
+            </div>
+            <div id="mktImagenWrap" style="background:var(--surface2);border-radius:var(--radius);min-height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <div id="mktImagenLoading" style="text-align:center;padding:40px;">
+                <div style="font-size:13px;color:var(--text-3);">Generando imagen...</div>
+              </div>
+            </div>
+            <div id="mktImagenNota" style="display:none;font-size:11px;color:var(--text-3);margin-top:8px;font-family:'DM Mono',monospace;"></div>
+          </div>
+        </div>
+
+        <!-- Historial de piezas -->
+        <div id="mktHistorialWrap" style="display:none;margin-top:14px;" class="chart-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div class="ct">Historial de piezas generadas</div>
+            <button onclick="limpiarHistorial()" style="font-size:11px;color:var(--text-3);background:none;border:none;cursor:pointer;padding:2px 6px;">Limpiar</button>
+          </div>
+          <div id="mktHistorial" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /main-marketing -->
+
+</div><!-- /main -->
+
+<footer>
+  Panel de Mercado Inmobiliario · Argentina · Datos actualizados al último mes disponible · may 2026
+</footer>
+
+<script>
+const gc = 'rgba(0,0,0,0.06)';
+const tc = '#9e9d96';
+const lab12 = ['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26'];
+const lab11 = lab12.slice(0,11);
+
+function axisOpts(suffix) {
+  return {
+    x: { grid: { color: gc }, ticks: { color: tc, font: { size: 11, family:"'DM Mono',monospace" }, maxRotation: 45, autoSkip: false } },
+    y: { grid: { color: gc }, ticks: { color: tc, font: { size: 11, family:"'DM Mono',monospace" }, callback: v => v + suffix } }
+  };
+}
+
+/* ---- INFLACION ---- */
+const inflData = [3.3,2.7,2.7,3.0,2.9,2.3,2.4,2.7,2.9,2.9,3.4,2.6];
+const avg = +(inflData.reduce((a,b)=>a+b,0)/inflData.length).toFixed(2);
+new Chart(document.getElementById('chartInflacion'),{
+  type:'bar',
+  data:{ labels:lab12, datasets:[
+    { data:inflData, backgroundColor:'#D85A30', borderRadius:5, order:2 },
+    { data:inflData.map(()=>avg), type:'line', borderColor:'#185FA5', borderWidth:2, borderDash:[6,4], pointRadius:0, tension:0, order:1 }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.y.toFixed(1)}%` }}},
+    scales:axisOpts('%')
+  }
+});
+
+/* ---- SALARIOS ---- */
+const isTotal  = [3.0,3.0,2.5,3.2,2.2,2.5,2.5,1.6,2.5,2.4,3.4];
+const privReg  = [2.2,1.7,2.2,2.2,1.7,1.8,2.2,2.5,2.1,1.6,2.1];
+const pubSec   = [3.0,1.3,2.3,2.8,2.2,1.7,2.6,1.0,1.8,2.3,5.0];
+const ipc11    = [3.3,2.7,2.7,3.0,2.9,2.3,2.4,2.7,2.9,2.9,3.4];
+const varReal  = isTotal.map((v,i)=>+(v-ipc11[i]).toFixed(2));
+
+new Chart(document.getElementById('chartNominal'),{
+  type:'line',
+  data:{ labels:lab11, datasets:[
+    { label:'IS total', data:isTotal, borderColor:'#0F6E56', backgroundColor:'rgba(15,110,86,0.05)', fill:false, tension:0.3, pointRadius:4, pointBackgroundColor:'#0F6E56', borderWidth:2 },
+    { label:'Priv. reg.', data:privReg, borderColor:'#534AB7', fill:false, tension:0.3, pointRadius:4, pointBackgroundColor:'#534AB7', borderWidth:2, borderDash:[4,3] },
+    { label:'IPC', data:ipc11, borderColor:'#D85A30', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[8,4] }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` }}},
+    scales:axisOpts('%')
+  }
+});
+
+new Chart(document.getElementById('chartReal'),{
+  type:'bar',
+  data:{ labels:lab11, datasets:[{
+    data:varReal,
+    backgroundColor:varReal.map(v=>v>=0?'#0F6E56':'#D85A30'),
+    borderRadius:5
+  }]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.y>=0?'+':''}${ctx.parsed.y.toFixed(2)} p.p.` }}},
+    scales:axisOpts('pp')
+  }
+});
+
+/* Tabla — datos exactos de informes de prensa INDEC */
+const meses    = ['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26'];
+// Acumulados 2026 desde diciembre 2025 (solo aplican a partir de ene 26)
+const acumIS   = [null,null,null,null,null,null,null,null,2.5,5.0,8.6];
+const acumIPC  = [null,null,null,null,null,null,null,null,2.9,5.9,9.4];
+const tbody = document.getElementById('tblBody');
+meses.forEach((m,i)=>{
+  const vr = varReal[i];
+  const cl = vr>=0?'pos':'neg';
+  const sign = vr>=0?'+':'';
+  const aIS  = acumIS[i]  != null ? `+${acumIS[i].toFixed(1)}%`  : '—';
+  const aIPC = acumIPC[i] != null ? `+${acumIPC[i].toFixed(1)}%` : '—';
+  const aISCl = acumIS[i] != null && acumIPC[i] != null
+    ? (acumIS[i] >= acumIPC[i] ? 'pos' : 'neg') : '';
+  tbody.innerHTML += `<tr>
+    <td class="bold-td">${m}</td>
+    <td>${isTotal[i].toFixed(1)}%</td>
+    <td>${privReg[i].toFixed(1)}%</td>
+    <td>${pubSec[i].toFixed(1)}%</td>
+    <td>${ipc11[i].toFixed(1)}%</td>
+    <td class="${cl}">${sign}${vr.toFixed(2)} pp</td>
+    <td class="${aISCl}">${aIS}</td>
+    <td>${aIPC}</td>
+  </tr>`;
+});
+
+/* ---- CREDITOS ---- */
+const credData = [270,265,260,255,258,240,233,275,210,185,150,122];
+new Chart(document.getElementById('chartCreditos'),{
+  type:'bar',
+  data:{ labels:lab12, datasets:[{
+    data:credData,
+    backgroundColor:credData.map((_,i)=>i>=8?'#85B7EB':'#185FA5'),
+    borderRadius:5
+  }]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` USD ${ctx.parsed.y}M` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>'USD '+v+'M'}}
+    }
+  }
+});
+
+/* ---- ESCRITURAS ---- */
+/* serie jun 25 → abr 26 (10 meses) */
+const escrData = [5900,6150,6998,7018,5250,7646,3423,3567,5590,5472];
+const hipData  = [1050,1100,1200,1200,888,1113,765,592,834,609];
+const lab10 = ['Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Ene 26','Feb 26','Mar 26','Abr 26'];
+
+new Chart(document.getElementById('chartEscrituras'),{
+  type:'bar',
+  data:{ labels:lab10, datasets:[{
+    data:escrData,
+    backgroundColor:escrData.map((_,i)=>i>=6?'#AFA9EC':'#534AB7'),
+    borderRadius:5
+  }]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.y.toLocaleString('es-AR')}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},callback:v=>v.toLocaleString('es-AR')}}
+    }
+  }
+});
+
+new Chart(document.getElementById('chartHipotecas'),{
+  type:'bar',
+  data:{ labels:lab10, datasets:[{
+    data:hipData,
+    backgroundColor:hipData.map((_,i)=>i>=6?'#F0997B':'#D85A30'),
+    borderRadius:5
+  }]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.y.toLocaleString('es-AR')}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},callback:v=>v.toLocaleString('es-AR')}}
+    }
+  }
+});
+
+/* ======================== PROYECTOS MÚLTIPLES ======================== */
+let proyectos = {};       // { id: { nombre, unidades: [] } }
+let proyectoActivo = null;
+let filtroActual = 'todos';
+
+function idNuevo() { return 'p_' + Date.now(); }
+
+function toggleNuevoProyecto() {
+  const wrap = document.getElementById('nuevoProyWrap');
+  const btn  = document.getElementById('btnNuevo');
+  wrap.style.display = 'flex';
+  btn.style.display  = 'none';
+  setTimeout(() => document.getElementById('nuevoProyNombre').focus(), 50);
+}
+
+function cancelarNuevoProyecto() {
+  document.getElementById('nuevoProyWrap').style.display = 'none';
+  document.getElementById('nuevoProyNombre').value = '';
+  document.getElementById('btnNuevo').style.display = 'inline-block';
+}
+
+function confirmarNuevoProyecto() {
+  const nombre = document.getElementById('nuevoProyNombre').value.trim();
+  if (!nombre) { document.getElementById('nuevoProyNombre').focus(); return; }
+  const id = idNuevo();
+  proyectos[id] = { nombre, unidades: [] };
+  proyectoActivo = id;
+  cancelarNuevoProyecto();
+  sincronizarSelector();
+  renderProyecto();
+  actualizarGlobal();
+}
+
+function nuevoProyecto() { toggleNuevoProyecto(); }
+
+function eliminarProyecto() {
+  if (!proyectoActivo) return;
+  const nombre = proyectos[proyectoActivo].nombre;
+  const ok = document.createElement('div');
+  ok.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.12);font-family:DM Sans,sans-serif;min-width:300px;text-align:center;';
+  ok.innerHTML = `<div style="font-size:14px;font-weight:500;margin-bottom:8px;">Eliminar proyecto</div>
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:20px;">¿Eliminar <strong>${nombre}</strong> y todas sus unidades?</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="this.closest('div[style]').remove()" style="padding:8px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;">Cancelar</button>
+      <button onclick="confirmarEliminar();this.closest('div[style]').remove()" style="padding:8px 18px;border:none;border-radius:var(--radius);background:var(--red);color:#fff;cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;font-weight:500;">Eliminar</button>
+    </div>`;
+  document.body.appendChild(ok);
+}
+
+function confirmarEliminar() {
+  if (!proyectoActivo) return;
+  delete proyectos[proyectoActivo];
+  const ids = Object.keys(proyectos);
+  proyectoActivo = ids.length ? ids[0] : null;
+  sincronizarSelector();
+  renderProyecto();
+  actualizarGlobal();
+}
+
+function sincronizarSelector() {
+  const sel = document.getElementById('proyectoSelector');
+  sel.innerHTML = Object.keys(proyectos).length === 0
+    ? '<option value="">— Sin proyectos —</option>'
+    : Object.entries(proyectos).map(([id, p]) =>
+        `<option value="${id}" ${id === proyectoActivo ? 'selected' : ''}>${p.nombre}</option>`
+      ).join('');
+}
+
+function cambiarProyecto(id) {
+  proyectoActivo = id || null;
+  filtroActual = 'todos';
+  document.querySelectorAll('.filtro-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  renderProyecto();
+}
+
+function renderProyecto() {
+  const p = proyectoActivo ? proyectos[proyectoActivo] : null;
+  document.getElementById('formSubtitulo').textContent = p ? `Proyecto activo: ${p.nombre}` : 'Seleccioná un proyecto primero';
+  document.getElementById('tablaProyNombre').textContent = p ? p.nombre : '—';
+
+  if (!p) {
+    document.getElementById('tablaUnidades').innerHTML =
+      `<tr><td colspan="11" style="text-align:center;color:var(--text-3);padding:24px;font-style:italic;">Creá o seleccioná un proyecto para comenzar.</td></tr>`;
+    ['mTotal','mDisp','mRes','mVend'].forEach(id => document.getElementById(id).textContent = '0');
+    document.getElementById('mPorc').textContent = '0%';
+    document.getElementById('mProm').textContent = '—';
+    document.getElementById('tablaSubtitulo').textContent = '—';
+    return;
+  }
+  renderTabla(p);
+  actualizarMetricas(p);
+}
+
+function renderTabla(p) {
+  const estCls = { Disponible:'estado-disp', Reservada:'estado-res', Vendida:'estado-vend' };
+  const filtradas = filtroActual === 'todos' ? p.unidades
+    : p.unidades.filter(u => u.estado === filtroActual);
+  document.getElementById('tablaSubtitulo').textContent =
+    `${filtradas.length} unidad${filtradas.length !== 1 ? 'es' : ''} · ${filtroActual === 'todos' ? 'Todas' : filtroActual+'s'}`;
+
+  if (p.unidades.length === 0) {
+    document.getElementById('tablaUnidades').innerHTML =
+      `<tr><td colspan="11" style="text-align:center;color:var(--text-3);padding:24px;font-style:italic;">Aún no hay unidades en este proyecto.</td></tr>`;
+    return;
+  }
+  document.getElementById('tablaUnidades').innerHTML = filtradas.map(u => `<tr>
+    <td class="bold-td">${u.piso}</td>
+    <td class="bold-td">${u.unidad}</td>
+    <td>${u.ambientes === 1 ? 'Mono' : u.ambientes + ' amb.'}</td>
+    <td>${u.m2} m²</td>
+    <td>USD ${u.precio.toLocaleString('es-AR')}</td>
+    <td>USD ${Math.round(u.precio/u.m2).toLocaleString('es-AR')}</td>
+    <td>${u.orientacion}</td>
+    <td>${u.cochera}</td>
+    <td>${u.terraza}</td>
+    <td><span class="${estCls[u.estado]}">${u.estado}</span></td>
+    <td>
+      <select onchange="cambiarEstado(${u.id}, this.value)"
+        style="font-size:11px;border:1px solid var(--border);border-radius:4px;padding:2px 4px;background:var(--surface);color:var(--text);cursor:pointer;">
+        <option value="">Cambiar…</option>
+        <option value="Disponible">Disponible</option>
+        <option value="Reservada">Reservada</option>
+        <option value="Vendida">Vendida</option>
+        <option value="__del__">🗑 Eliminar</option>
+      </select>
+    </td>
+  </tr>`).join('');
+}
+
+function actualizarMetricas(p) {
+  const u = p.unidades;
+  const disp = u.filter(x=>x.estado==='Disponible').length;
+  const res  = u.filter(x=>x.estado==='Reservada').length;
+  const vend = u.filter(x=>x.estado==='Vendida').length;
+  const porc = u.length ? Math.round((vend+res)/u.length*100) : 0;
+  const prom = u.length ? Math.round(u.reduce((a,b)=>a+b.precio,0)/u.length) : 0;
+  document.getElementById('mTotal').textContent = u.length;
+  document.getElementById('mDisp').textContent  = disp;
+  document.getElementById('mRes').textContent   = res;
+  document.getElementById('mVend').textContent  = vend;
+  document.getElementById('mPorc').textContent  = porc + '%';
+  document.getElementById('mProm').textContent  = prom ? 'USD '+prom.toLocaleString('es-AR') : '—';
+}
+
+function actualizarGlobal() {
+  const todas = Object.values(proyectos).flatMap(p => p.unidades);
+  document.getElementById('gTotal').textContent = todas.length;
+  document.getElementById('gDisp').textContent  = todas.filter(u=>u.estado==='Disponible').length;
+  document.getElementById('gRes').textContent   = todas.filter(u=>u.estado==='Reservada').length;
+  document.getElementById('gVend').textContent  = todas.filter(u=>u.estado==='Vendida').length;
+  const prom = todas.length ? Math.round(todas.reduce((a,b)=>a+b.precio,0)/todas.length) : 0;
+  document.getElementById('gProm').textContent  = prom ? 'USD '+prom.toLocaleString('es-AR') : '—';
+}
+
+function agregarUnidad() {
+  if (!proyectoActivo) { alert('Primero creá o seleccioná un proyecto.'); return; }
+  const piso   = document.getElementById('fPiso').value.trim();
+  const unid   = document.getElementById('fUnidad').value.trim();
+  const amb    = document.getElementById('fAmbientes').value;
+  const m2     = document.getElementById('fM2').value.trim();
+  const precio = document.getElementById('fPrecio').value.trim();
+  const ori    = document.getElementById('fOrientacion').value;
+  const coch   = document.getElementById('fCochera').value;
+  const terr   = document.getElementById('fTerraza').value;
+  const est    = document.getElementById('fEstado').value;
+  if (!piso || !unid || !m2 || !precio) { alert('Completá piso, unidad, m² y precio.'); return; }
+  proyectos[proyectoActivo].unidades.push({
+    id: Date.now(), piso: +piso, unidad: unid, ambientes: +amb,
+    m2: +m2, precio: +precio, orientacion: ori, cochera: coch, terraza: terr, estado: est
+  });
+  ['fPiso','fUnidad','fM2','fPrecio'].forEach(id => document.getElementById(id).value = '');
+  renderProyecto(); actualizarGlobal();
+}
+
+function cambiarEstado(id, val) {
+  if (!proyectoActivo) return;
+  const p = proyectos[proyectoActivo];
+  if (val === '__del__') { p.unidades = p.unidades.filter(u => u.id !== id); }
+  else if (val) { const u = p.unidades.find(u => u.id === id); if (u) u.estado = val; }
+  renderProyecto(); actualizarGlobal();
+}
+
+function filtrarTabla(f, el) {
+  filtroActual = f;
+  document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (proyectoActivo) renderTabla(proyectos[proyectoActivo]);
+}
+
+function exportarTodo() {
+  const data = { exportado: new Date().toLocaleDateString('es-AR'), proyectos };
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+  a.download = 'proyectos_inmobiliaria.json';
+  a.click();
+}
+
+function importarTodo(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.proyectos) {
+        proyectos = data.proyectos;
+        const ids = Object.keys(proyectos);
+        proyectoActivo = ids.length ? ids[0] : null;
+        sincronizarSelector(); renderProyecto(); actualizarGlobal();
+      } else { alert('Archivo no reconocido.'); }
+    } catch { alert('Error al leer el archivo.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// CHATBOT — ve todos los proyectos
+function addMsg(texto, tipo) {
+  const box = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = tipo === 'user' ? 'chat-user' : 'chat-bot';
+  div.innerHTML = texto;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function enviarChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim(); if (!msg) return;
+  input.value = '';
+  addMsg(msg, 'user');
+  document.getElementById('chatLoading').style.display = 'block';
+
+  const resumen = Object.entries(proyectos).map(([id, p]) => ({
+    proyecto: p.nombre,
+    totalUnidades: p.unidades.length,
+    disponibles: p.unidades.filter(u=>u.estado==='Disponible').length,
+    reservadas:  p.unidades.filter(u=>u.estado==='Reservada').length,
+    vendidas:    p.unidades.filter(u=>u.estado==='Vendida').length,
+    unidades: p.unidades.map(u => ({
+      piso: u.piso, unidad: u.unidad,
+      ambientes: u.ambientes, m2: u.m2,
+      precio: u.precio, precioPorM2: Math.round(u.precio/u.m2),
+      orientacion: u.orientacion, cochera: u.cochera,
+      terraza: u.terraza, estado: u.estado
+    }))
+  }));
+
+  const hayDatos = resumen.length > 0 && resumen.some(p => p.unidades.length > 0);
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Sos un asistente experto en bienes raíces que ayuda a consultar y comparar múltiples proyectos inmobiliarios.
+Tenés acceso completo a todos los proyectos cargados en el sistema.
+Respondé siempre en español, de forma clara y bien organizada.
+Cuando listes unidades usá: "Piso X - Unidad Y | Z amb. | Xm² | USD X.XXX | Orient. | Cochera/No | Estado".
+Cuando compares proyectos usá una estructura clara con el nombre de cada uno.
+Usá emojis moderadamente: ✅ disponible, 🔒 reservada, ❌ vendida, 🏗 proyecto.
+${hayDatos ? `Datos de todos los proyectos: ${JSON.stringify(resumen)}` : 'Aún no hay proyectos ni unidades cargadas. Indicale al usuario que cargue datos primero.'}`,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const data = await resp.json();
+    const texto = data.content?.map(c => c.text || '').join('') || 'Sin respuesta.';
+    addMsg(texto.replace(/\n/g,'<br>'), 'bot');
+  } catch(e) {
+    addMsg('Error al conectar con el asistente. Verificá la conexión.', 'bot');
+  }
+  document.getElementById('chatLoading').style.display = 'none';
+}
+
+// Inicializar con selector vacío
+sincronizarSelector();
+actualizarGlobal();
+
+// Inicializar con selector vacío
+sincronizarSelector();
+actualizarGlobal();
+
+/* ======================== FIN PROYECTOS ======================== */
+
+/* ============================================================
+   PERSISTENCIA — localStorage
+   Guarda y recupera proyectos + agentes automáticamente
+   ============================================================ */
+
+const STORAGE_KEYS = {
+  proyectos: 'panel_inmob_proyectos_v1',
+  agentes:   'panel_inmob_agentes_v1',
+  config:    'panel_inmob_config_v1'
+};
+
+// Guardar al localStorage (silencioso, sin interrumpir)
+function guardarDatos() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.proyectos, JSON.stringify(proyectos));
+    localStorage.setItem(STORAGE_KEYS.agentes,   JSON.stringify(agentes));
+    localStorage.setItem(STORAGE_KEYS.config, JSON.stringify({
+      ultimaActualizacion: new Date().toISOString(),
+      version: '1.0'
+    }));
+    // Mostrar indicador brevemente
+    const ind = document.getElementById('saveIndicator');
+    if (ind) {
+      ind.style.display = 'inline';
+      clearTimeout(ind._timer);
+      ind._timer = setTimeout(() => { ind.style.display = 'none'; }, 2000);
+    }
+  } catch(e) {
+    console.warn('No se pudo guardar en localStorage:', e);
+  }
+}
+
+// Recuperar del localStorage al cargar la página
+function recuperarDatos() {
+  try {
+    const pData = localStorage.getItem(STORAGE_KEYS.proyectos);
+    const aData = localStorage.getItem(STORAGE_KEYS.agentes);
+    const cData = localStorage.getItem(STORAGE_KEYS.config);
+
+    if (pData) {
+      const parsed = JSON.parse(pData);
+      if (parsed && typeof parsed === 'object') {
+        proyectos = parsed;
+        const ids = Object.keys(proyectos);
+        proyectoActivo = ids.length ? ids[0] : null;
+      }
+    }
+    if (aData) {
+      const parsed = JSON.parse(aData);
+      if (parsed && typeof parsed === 'object') agentes = parsed;
+    }
+    if (cData) {
+      const cfg = JSON.parse(cData);
+      if (cfg?.ultimaActualizacion) {
+        const fecha = new Date(cfg.ultimaActualizacion);
+        const ahora = new Date();
+        const diasDiff = Math.floor((ahora - fecha) / 86400000);
+        console.log(`Datos recuperados. Última actualización: hace ${diasDiff} días`);
+      }
+    }
+    return true;
+  } catch(e) {
+    console.warn('Error al recuperar datos:', e);
+    return false;
+  }
+}
+
+// Interceptar todas las funciones que modifican datos para auto-guardar
+const _orig = {
+  agregarUnidad:      window.agregarUnidad,
+  cambiarEstado:      window.cambiarEstado,
+  confirmarNuevo:     window.confirmarNuevoProyecto,
+  eliminarProyecto:   window.eliminarProyecto,
+  confirmarEliminar:  window.confirmarEliminar,
+  importarTodo:       window.importarTodo,
+  confirmarAgente:    window.confirmarNuevoAgente,
+  actualizarCampo:    window.actualizarCampo,
+};
+
+// Wrapper que guarda después de cada operación
+function wrapConGuardado(fn) {
+  return function(...args) {
+    const result = fn.apply(this, args);
+    guardarDatos();
+    return result;
+  };
+}
+
+// Aplicar wrappers cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', () => {
+  // Recuperar datos guardados
+  const hayDatos = recuperarDatos();
+
+  // Re-inicializar UI con datos recuperados
+  sincronizarSelector();
+  renderProyecto();
+  actualizarGlobal();
+  sincronizarSemanas();
+  if (Object.keys(agentes).length > 0) renderAgentes();
+
+  // Mostrar notificación si hay datos guardados
+  const totalP = Object.keys(proyectos).length;
+  const totalA = Object.keys(agentes).length;
+  if (hayDatos && (totalP > 0 || totalA > 0)) {
+    setTimeout(() => {
+      mostrarBanner(
+        `✓ Datos recuperados: ${totalP} proyecto${totalP!==1?'s':''} · ${totalA} agente${totalA!==1?'s':''}`,
+        'ok'
+      );
+    }, 1500);
+  }
+
+  // Auto-guardar al cerrar/cambiar pestaña
+  window.addEventListener('beforeunload', guardarDatos);
+
+  // Guardar cada 30 segundos por seguridad
+  setInterval(guardarDatos, 30000);
+});
+
+// Sobrescribir funciones que modifican datos para que auto-guarden
+const _agregarUnidad_orig = agregarUnidad;
+agregarUnidad = function(...a) { _agregarUnidad_orig.apply(this,a); guardarDatos(); };
+
+const _cambiarEstado_orig = cambiarEstado;
+cambiarEstado = function(...a) { _cambiarEstado_orig.apply(this,a); guardarDatos(); };
+
+const _confirmarNuevo_orig = confirmarNuevoProyecto;
+confirmarNuevoProyecto = function(...a) { _confirmarNuevo_orig.apply(this,a); guardarDatos(); };
+
+const _confirmarEliminar_orig = confirmarEliminar;
+confirmarEliminar = function(...a) { _confirmarEliminar_orig.apply(this,a); guardarDatos(); };
+
+const _confirmarAgente_orig = confirmarNuevoAgente;
+confirmarNuevoAgente = function(...a) { _confirmarAgente_orig.apply(this,a); guardarDatos(); };
+
+const _actualizarCampo_orig = actualizarCampo;
+actualizarCampo = function(...a) { _actualizarCampo_orig.apply(this,a); guardarDatos(); };
+
+// Botón para borrar todos los datos guardados (por si hace falta resetear)
+function borrarDatosGuardados() {
+  const ok = document.createElement('div');
+  ok.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.12);font-family:DM Sans,sans-serif;min-width:320px;text-align:center;';
+  ok.innerHTML = `
+    <div style="font-size:14px;font-weight:500;margin-bottom:8px;">⚠ Borrar todos los datos</div>
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:20px;">Esto eliminará <strong>todos los proyectos y agentes</strong> guardados en este navegador. No se puede deshacer.</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="this.closest('div[style]').remove()" style="padding:8px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;">Cancelar</button>
+      <button onclick="Object.keys(STORAGE_KEYS).forEach(k=>localStorage.removeItem(STORAGE_KEYS[k]));proyectos={};agentes={};proyectoActivo=null;sincronizarSelector();renderProyecto();actualizarGlobal();sincronizarSemanas();renderAgentes();mostrarBanner('Datos borrados','ok');this.closest('div[style]').remove();"
+        style="padding:8px 18px;border:none;border-radius:var(--radius);background:var(--red);color:#fff;cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;font-weight:500;">Borrar todo</button>
+    </div>`;
+  document.body.appendChild(ok);
+}
+
+/* ============================================================
+   FIN PERSISTENCIA
+   ============================================================ */
+
+
+const barriosData = [
+  { b:'Puerto Madero', v:6148 },
+  { b:'Núñez',         v:3392 },
+  { b:'Palermo',       v:3180 },
+  { b:'Belgrano',      v:3050 },
+  { b:'Saavedra',      v:2852 },
+  { b:'Coghlan',       v:2780 },
+  { b:'Caballito',     v:2650 },
+  { b:'Almagro',       v:2580 },
+  { b:'Villa Crespo',  v:2530 },
+  { b:'San Telmo',     v:2014 },
+  { b:'Flores',        v:2100 },
+  { b:'Agronomía',     v:2253 },
+  { b:'Paternal',      v:2045 },
+  { b:'Villa Luro',    v:2118 },
+  { b:'Constitución',  v:1802 },
+  { b:'Villa Real',    v:1988 },
+  { b:'San Nicolás',   v:1816 },
+  { b:'Lugano',        v:1058 },
+];
+const avgM2 = 2460;
+
+new Chart(document.getElementById('chartBarrios'),{
+  type:'bar',
+  data:{
+    labels: barriosData.map(d=>d.b),
+    datasets:[
+      { data: barriosData.map(d=>d.v),
+        backgroundColor: barriosData.map(d=>d.v>=avgM2?'#185FA5':'#85B7EB'),
+        borderRadius:4, order:2 },
+      { data: barriosData.map(()=>avgM2),
+        type:'line', borderColor:'#D85A30', borderWidth:2,
+        borderDash:[6,4], pointRadius:0, tension:0, order:1 }
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` USD ${ctx.parsed.x.toLocaleString('es-AR')}/m²` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>'$'+v.toLocaleString('es-AR')}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"}}}
+    }
+  }
+});
+
+const subaBarrios = ['Saavedra','Villa Real','Agronomía','Núñez','Santa Rita','Coghlan','Caballito','Almagro'];
+const subaVals    = [11.32, 7.0, 6.96, 6.62, 6.30, 5.80, 5.10, 4.70];
+new Chart(document.getElementById('chartSuba'),{
+  type:'bar',
+  data:{ labels:subaBarrios, datasets:[{ data:subaVals, backgroundColor:'#0F6E56', borderRadius:4 }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` +${ctx.parsed.x.toFixed(2)}%` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},callback:v=>v+'%'}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"}}}
+    }
+  }
+});
+
+const bajaBarrios = ['Constitución','Lugano','San Nicolás','Paternal','Villa Luro'];
+const bajaVals    = [-7.0, -5.36, -3.04, -2.30, -1.96];
+new Chart(document.getElementById('chartBaja'),{
+  type:'bar',
+  data:{ labels:bajaBarrios, datasets:[{ data:bajaVals, backgroundColor:'#D85A30', borderRadius:4 }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.x.toFixed(2)}%` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},callback:v=>v+'%'}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"}}}
+    }
+  }
+});
+
+/* ---- UVA ---- */
+/* Valor al primer día hábil de cada mes, fuente BCRA */
+const uvaLab = ['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26','May 26'];
+const uvaVal = [1330, 1365, 1402, 1444, 1486, 1520, 1556, 1598, 1643, 1691, 1740, 1801, 1969];
+
+new Chart(document.getElementById('chartUVA'),{
+  type:'line',
+  data:{ labels:uvaLab, datasets:[{
+    data:uvaVal,
+    borderColor:'#185FA5',
+    backgroundColor:'rgba(24,95,165,0.07)',
+    fill:true, tension:0.35, pointRadius:4,
+    pointBackgroundColor:uvaVal.map((_,i)=>i>=7?'#85B7EB':'#185FA5'),
+    segment:{ borderColor: ctx => ctx.p0DataIndex >= 7 ? '#85B7EB' : '#185FA5' }
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` $${ctx.parsed.y.toLocaleString('es-AR')}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>'$'+v.toLocaleString('es-AR')}}
+    }
+  }
+});
+
+const uvaVar = [3.3,2.6,2.7,3.0,2.9,2.3,2.4,2.7,2.7,2.9,2.9,3.5];
+new Chart(document.getElementById('chartUVAvar'),{
+  type:'line',
+  data:{ labels:lab12, datasets:[
+    { label:'UVA', data:uvaVar, borderColor:'#185FA5', fill:false, tension:0.3, pointRadius:4, pointBackgroundColor:'#185FA5', borderWidth:2 },
+    { label:'IPC', data:inflData, borderColor:'#D85A30', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[6,4] }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` }}},
+    scales:axisOpts('%')
+  }
+});
+
+/* ---- RIESGO PAIS ---- */
+const riesgoLab = ['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26','May 26','Jun 26'];
+const riesgoVal = [720, 780, 900, 1100, 1456, 950, 700, 571, 510, 545, 560, 570, 496, 488];
+
+new Chart(document.getElementById('chartRiesgo'),{
+  type:'line',
+  data:{ labels:riesgoLab, datasets:[{
+    data:riesgoVal,
+    borderColor:'#534AB7',
+    backgroundColor:'rgba(83,74,183,0.06)',
+    fill:true, tension:0.3, pointRadius:4,
+    pointBackgroundColor:riesgoVal.map((_,i)=>i>=7?'#AFA9EC':'#534AB7'),
+    segment:{ borderColor: ctx => ctx.p0DataIndex >= 7 ? '#AFA9EC' : '#534AB7' }
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.parsed.y} pb` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>v+' pb'}}
+    }
+  }
+});
+
+/* ---- RESUMEN — acumulados base 100 ---- */
+function acumBase100(arr) {
+  let base = 100;
+  return arr.map(v => { base = +(base * (1 + v/100)).toFixed(2); return base; });
+}
+const ipcAcum  = acumBase100(inflData);
+const isAcum   = acumBase100(isTotal);
+const uvaAcum  = acumBase100(uvaVar);
+
+new Chart(document.getElementById('chartResumen'),{
+  type:'line',
+  data:{ labels:lab12, datasets:[
+    { label:'IPC', data:ipcAcum, borderColor:'#D85A30', fill:false, tension:0.3, pointRadius:3, borderWidth:2 },
+    { label:'IS total', data:isAcum, borderColor:'#0F6E56', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[5,3] },
+    { label:'UVA', data:uvaAcum, borderColor:'#185FA5', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[2,3] }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>v.toFixed(0)}}
+    }
+  }
+});
+
+const labEscr = ['Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Ene 26','Feb 26','Mar 26','Abr 26'];
+new Chart(document.getElementById('chartResumen2'),{
+  type:'bar',
+  data:{ labels:labEscr, datasets:[
+    { label:'Escrituras total', data:escrData, backgroundColor:escrData.map((_,i)=>i>=6?'#AFA9EC':'#534AB7'), borderRadius:4, order:2 },
+    { label:'Con hipoteca', data:hipData, type:'line', borderColor:'#D85A30', pointBackgroundColor:'#D85A30', pointRadius:4, borderWidth:2, fill:false, tension:0.3, order:1 }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString('es-AR')}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>v.toLocaleString('es-AR')}}
+    }
+  }
+});
+/* ============================================================
+   AGENTES — Seguimiento semanal de rendimiento
+   ============================================================ */
+
+let agentes = {};   // { id: { nombre, color, semanas: { 'YYYY-Wnn': { ops, monto, consultas, seguimientos, captadas } } } }
+let semanaActual = semanaKey(new Date());
+
+const COLORES_AGENTES = ['#185FA5','#0F6E56','#534AB7','#D85A30','#BA7517','#A32D2D','#2E7D8C','#6B4F9E'];
+
+function semanaKey(fecha) {
+  const d = new Date(fecha);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 4 - (d.getDay() || 7));
+  const yearStart = new Date(d.getFullYear(), 0, 1);
+  const weekNum = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getFullYear()}-W${String(weekNum).padStart(2,'0')}`;
+}
+
+function semanaLabel(key) {
+  const [year, week] = key.split('-W');
+  const d = new Date(+year, 0, 1 + (+week - 1) * 7);
+  d.setDate(d.getDate() - d.getDay() + 1);
+  const fin = new Date(d); fin.setDate(fin.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('es-AR', { day:'2-digit', month:'short' });
+  return `${fmt(d)} – ${fmt(fin)}`;
+}
+
+function semanasDisponibles() {
+  const todas = new Set([semanaActual]);
+  Object.values(agentes).forEach(a => Object.keys(a.semanas).forEach(k => todas.add(k)));
+  return [...todas].sort().reverse();
+}
+
+function sincronizarSemanas() {
+  const sel = document.getElementById('semanaSelector');
+  if (!sel) return;
+  const actual = sel.value || semanaActual;
+  const sems = semanasDisponibles();
+  sel.innerHTML = sems.map(k =>
+    `<option value="${k}" ${k === actual ? 'selected':''}>${semanaLabel(k)} ${k === semanaActual ? '· actual':''}</option>`
+  ).join('');
+}
+
+function semanaAnterior() {
+  const sel = document.getElementById('semanaSelector');
+  const idx = semanasDisponibles().indexOf(sel.value);
+  const sems = semanasDisponibles();
+  if (idx < sems.length - 1) sel.value = sems[idx + 1];
+  else {
+    // Generar semana anterior al mínimo disponible
+    const min = sems[sems.length - 1];
+    const [y, w] = min.split('-W');
+    const d = new Date(+y, 0, 1 + (+w - 1) * 7 - 7);
+    const prev = semanaKey(d);
+    sel.innerHTML += `<option value="${prev}">${semanaLabel(prev)}</option>`;
+    sel.value = prev;
+  }
+  renderAgentes();
+}
+
+function semanaSiguiente() {
+  const sel = document.getElementById('semanaSelector');
+  const sems = semanasDisponibles();
+  const idx = sems.indexOf(sel.value);
+  if (idx > 0) { sel.value = sems[idx - 1]; renderAgentes(); }
+}
+
+function getSemana(agenteId, key) {
+  if (!agentes[agenteId].semanas[key]) {
+    agentes[agenteId].semanas[key] = { ops:0, monto:0, consultas:0, seguimientos:0, captadas:0 };
+  }
+  return agentes[agenteId].semanas[key];
+}
+
+function toggleNuevoAgente() {
+  document.getElementById('nuevoAgenteWrap').style.display = 'flex';
+  document.getElementById('btnNuevoAgente').style.display = 'none';
+  setTimeout(() => document.getElementById('nuevoAgenteNombre').focus(), 50);
+}
+function cancelarNuevoAgente() {
+  document.getElementById('nuevoAgenteWrap').style.display = 'none';
+  document.getElementById('nuevoAgenteNombre').value = '';
+  document.getElementById('btnNuevoAgente').style.display = 'inline-block';
+}
+function confirmarNuevoAgente() {
+  const nombre = document.getElementById('nuevoAgenteNombre').value.trim();
+  if (!nombre) return;
+  const id = 'a_' + Date.now();
+  const colorIdx = Object.keys(agentes).length % COLORES_AGENTES.length;
+  agentes[id] = { nombre, color: COLORES_AGENTES[colorIdx], semanas: {} };
+  cancelarNuevoAgente();
+  sincronizarSemanas();
+  renderAgentes();
+}
+
+function renderAgentes() {
+  const key = document.getElementById('semanaSelector')?.value || semanaActual;
+  const ids = Object.keys(agentes);
+  const container = document.getElementById('agentesContainer');
+  const tablaWrap = document.getElementById('tablaAgentesWrap');
+  const graficoWrap = document.getElementById('graficoAgentesWrap');
+
+  if (ids.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-3);font-style:italic;font-size:14px;">Agregá agentes con el botón "+ Nuevo agente" para comenzar.</div>`;
+    tablaWrap.style.display = 'none';
+    graficoWrap.style.display = 'none';
+    actualizarMetricasAgentes(key);
+    return;
+  }
+
+  // Cards de agentes
+  container.innerHTML = ids.map(id => {
+    const a = agentes[id];
+    const s = getSemana(id, key);
+    const ppm = s.ops > 0 ? Math.round(s.monto / s.ops) : 0;
+    return `
+    <div class="chart-card" style="margin-bottom:0;border-top:3px solid ${a.color};">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);">${a.nombre}</div>
+          <div style="font-size:11px;color:var(--text-3);font-family:'DM Mono',monospace;margin-top:2px;">${semanaLabel(key)}</div>
+        </div>
+        <button onclick="eliminarAgente('${id}')"
+          style="font-size:11px;color:var(--text-3);background:none;border:none;cursor:pointer;padding:2px 6px;">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;">
+          <div style="font-size:20px;font-weight:500;color:${a.color};">${s.ops}</div>
+          <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;">Operaciones</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;">
+          <div style="font-size:14px;font-weight:500;color:var(--text);">${s.monto > 0 ? 'USD '+s.monto.toLocaleString('es-AR') : '—'}</div>
+          <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;">Monto</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;">
+          <div style="font-size:20px;font-weight:500;color:var(--text);">${s.consultas}</div>
+          <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;">Consultas</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;">
+          <div style="font-size:20px;font-weight:500;color:var(--text);">${s.seguimientos}</div>
+          <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;">Seguimientos</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;">
+          <div style="font-size:20px;font-weight:500;color:var(--text);">${s.captadas}</div>
+          <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;">Captadas</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:10px 12px;text-align:center;">
+          <div style="font-size:14px;font-weight:500;color:var(--text);">${ppm > 0 ? 'USD '+ppm.toLocaleString('es-AR') : '—'}</div>
+          <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;">USD/op</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+        ${['ops','monto','consultas','seguimientos','captadas'].map((campo, ci) => {
+          const labels = ['Ops','Monto USD','Consultas','Seguim.','Captadas'];
+          const tipo = campo === 'monto' ? 'number' : 'number';
+          const placeholder = campo === 'monto' ? 'ej: 250000' : 'ej: 3';
+          return `<div>
+            <div style="font-size:10px;color:var(--text-3);margin-bottom:3px;text-align:center;">${labels[ci]}</div>
+            <input type="number" min="0" value="${s[campo] || ''}" placeholder="${placeholder}"
+              oninput="actualizarCampo('${id}','${key}','${campo}',this.value)"
+              style="width:100%;padding:6px 4px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--surface);color:var(--text);font-family:'DM Mono',sans-serif;text-align:center;outline:none;">
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  tablaWrap.style.display = 'block';
+  graficoWrap.style.display = 'block';
+  actualizarTablaAgentes(key);
+  actualizarMetricasAgentes(key);
+  renderGraficoAgentes();
+}
+
+function actualizarCampo(agenteId, key, campo, valor) {
+  const s = getSemana(agenteId, key);
+  s[campo] = +valor || 0;
+  actualizarTablaAgentes(key);
+  actualizarMetricasAgentes(key);
+  renderGraficoAgentes();
+}
+
+function actualizarMetricasAgentes(key) {
+  const ids = Object.keys(agentes);
+  let totalOps = 0, totalMonto = 0, totalConsultas = 0, totalCaptadas = 0, totalSeg = 0;
+  let mejorAgente = null, mejorScore = -1;
+
+  ids.forEach(id => {
+    const s = getSemana(id, key);
+    totalOps       += s.ops;
+    totalMonto     += s.monto;
+    totalConsultas += s.consultas;
+    totalCaptadas  += s.captadas;
+    totalSeg       += s.seguimientos;
+    const score = s.ops * 3 + s.captadas * 2 + s.consultas + s.seguimientos;
+    if (score > mejorScore) { mejorScore = score; mejorAgente = agentes[id]; }
+  });
+
+  document.getElementById('aMOpTotal').textContent    = totalOps;
+  document.getElementById('aMMonto').textContent      = totalMonto > 0 ? 'USD '+totalMonto.toLocaleString('es-AR') : 'USD 0';
+  document.getElementById('aMConsultas').textContent  = totalConsultas;
+  document.getElementById('aMCaptadas').textContent   = totalCaptadas;
+  document.getElementById('aMSeguimientos').textContent = totalSeg;
+  document.getElementById('aMTop').textContent        = mejorAgente ? mejorAgente.nombre : '—';
+  document.getElementById('aMTopVal').textContent     = mejorAgente && mejorScore > 0 ? `score ${mejorScore}` : '—';
+  document.getElementById('aMOpBadge').textContent    = `${ids.length} agente${ids.length !== 1 ? 's' : ''}`;
+}
+
+function actualizarTablaAgentes(key) {
+  const ids = Object.keys(agentes);
+  const rows = ids
+    .map(id => ({ id, a: agentes[id], s: getSemana(id, key) }))
+    .sort((a,b) => b.s.ops - a.s.ops);
+
+  const score = s => s.ops * 3 + s.captadas * 2 + s.consultas + s.seguimientos;
+  const maxScore = Math.max(...rows.map(r => score(r.s)), 1);
+
+  document.getElementById('tablaAgentes').innerHTML = rows.map((r, i) => {
+    const sc = score(r.s);
+    const pct = Math.round(sc / maxScore * 100);
+    const ppm = r.s.ops > 0 ? Math.round(r.s.monto / r.s.ops) : 0;
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+    return `<tr>
+      <td style="font-weight:500;">${medal} <span style="color:${r.a.color};">●</span> ${r.a.nombre}</td>
+      <td class="bold-td">${r.s.ops}</td>
+      <td>${r.s.monto > 0 ? 'USD '+r.s.monto.toLocaleString('es-AR') : '—'}</td>
+      <td>${ppm > 0 ? 'USD '+ppm.toLocaleString('es-AR') : '—'}</td>
+      <td>${r.s.consultas}</td>
+      <td>${r.s.seguimientos}</td>
+      <td>${r.s.captadas}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;height:6px;background:var(--surface2);border-radius:3px;">
+            <div style="width:${pct}%;height:6px;background:${r.a.color};border-radius:3px;"></div>
+          </div>
+          <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-3);width:24px;">${sc}</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('tablaAgentesSub').textContent = `Semana ${semanaLabel(key)} · ${ids.length} agente${ids.length !== 1 ? 's' : ''}`;
+}
+
+function renderGraficoAgentes() {
+  const sems = semanasDisponibles().slice(0, 4).reverse();
+  const ids = Object.keys(agentes);
+  if (ids.length === 0) return;
+
+  // Leyenda
+  document.getElementById('legendAgentes').innerHTML = ids.map(id =>
+    `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);margin-right:12px;">
+      <span style="width:10px;height:10px;border-radius:2px;background:${agentes[id].color};display:inline-block;"></span>
+      ${agentes[id].nombre}
+    </span>`
+  ).join('');
+
+  const datasets = ids.map(id => ({
+    label: agentes[id].nombre,
+    data: sems.map(k => getSemana(id, k).ops),
+    backgroundColor: agentes[id].color + 'CC',
+    borderColor: agentes[id].color,
+    borderWidth: 1,
+    borderRadius: 4
+  }));
+
+  if (window._chartAgentes) { window._chartAgentes.destroy(); }
+  window._chartAgentes = new Chart(document.getElementById('chartAgentes'), {
+    type: 'bar',
+    data: { labels: sems.map(semanaLabel), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} ops` } } },
+      scales: {
+        x: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { color: '#9e9d96', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { color: '#9e9d96', font: { size: 11 }, stepSize: 1 } }
+      }
+    }
+  });
+}
+
+function eliminarAgente(id) {
+  const nombre = agentes[id]?.nombre;
+  if (!nombre) return;
+  const ok = document.createElement('div');
+  ok.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 28px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.12);font-family:DM Sans,sans-serif;min-width:300px;text-align:center;';
+  ok.innerHTML = `<div style="font-size:14px;font-weight:500;margin-bottom:8px;">Eliminar agente</div>
+    <div style="font-size:13px;color:var(--text-2);margin-bottom:20px;">¿Eliminar a <strong>${nombre}</strong> y todos sus datos históricos?</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="this.closest('div[style]').remove()" style="padding:8px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-2);cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;">Cancelar</button>
+      <button onclick="delete agentes['${id}'];sincronizarSemanas();renderAgentes();this.closest('div[style]').remove();" style="padding:8px 18px;border:none;border-radius:var(--radius);background:var(--red);color:#fff;cursor:pointer;font-family:DM Sans,sans-serif;font-size:13px;font-weight:500;">Eliminar</button>
+    </div>`;
+  document.body.appendChild(ok);
+}
+
+function exportarAgentes() {
+  const data = { exportado: new Date().toLocaleDateString('es-AR'), agentes };
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+  a.download = 'agentes_rendimiento.json';
+  a.click();
+}
+
+// Inicializar semanas
+sincronizarSemanas();
+
+/* ============================================================
+   FIN AGENTES
+   ============================================================ */
+function showTab(name, el, section) {
+  const parent = section
+    ? document.getElementById('main-' + section)
+    : document.getElementById('main-mercado');
+  parent.querySelectorAll('.section').forEach(s => s.classList.remove('on'));
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const target = document.getElementById('tab-' + name);
+  if (target) target.classList.add('on');
+  el.classList.add('active');
+}
+function showSub(name, el) {
+  document.querySelectorAll('.subview').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sub-' + name).classList.add('on');
+  el.classList.add('active');
+}
+// Mostrar primer subtab de mercado al cargar
+document.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('#main-mercado .section');
+  if (first) first.classList.add('on');
+  actualizarDatosLive();
+});
+
+function showMain(name, el) {
+  document.querySelectorAll('.main-section').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('main-' + name).classList.add('on');
+  el.classList.add('active');
+  if (name === 'marketing') sincronizarAgentesMarketing();
+}
+
+/* ============================================================
+   ACTUALIZACIÓN AUTOMÁTICA — API Argly (api.argly.com.ar)
+   Fuente oficial · Gratuita · Sin autenticación
+   Actualiza al abrir el panel: UVA, Riesgo País, IPC
+   ============================================================ */
+
+function mostrarBanner(msg, tipo) {
+  let banner = document.getElementById('liveBanner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'liveBanner';
+    banner.style.cssText = `
+      position:fixed; bottom:20px; right:20px; z-index:9999;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:12px 16px;
+      font-size:12px; font-family:'DM Sans',sans-serif;
+      box-shadow:0 4px 16px rgba(0,0,0,0.10);
+      display:flex; align-items:center; gap:10px;
+      max-width:320px; transition: opacity .3s;
+    `;
+    document.body.appendChild(banner);
+  }
+  const colores = {
+    cargando: '#185FA5',
+    ok: '#0F6E56',
+    error: '#D85A30'
+  };
+  banner.style.borderLeftColor = colores[tipo] || '#185FA5';
+  banner.style.borderLeftWidth = '3px';
+  banner.innerHTML = `<span style="color:${colores[tipo]}">${tipo === 'cargando' ? '⟳' : tipo === 'ok' ? '✓' : '⚠'}</span> ${msg}`;
+  if (tipo !== 'cargando') {
+    setTimeout(() => { if (banner) banner.style.opacity = '0'; setTimeout(() => banner?.remove(), 300); }, 4000);
+  }
+}
+
+function formatFecha(fechaStr) {
+  if (!fechaStr) return '—';
+  const d = new Date(fechaStr);
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+async function actualizarDatosLive() {
+  mostrarBanner('Actualizando datos en tiempo real...', 'cargando');
+
+  const resultados = { uva: null, riesgo: null, ipc: null };
+  const errores = [];
+
+  // ── UVA ──────────────────────────────────────────────────
+  try {
+    const r = await fetch('https://api.argly.com.ar/v1/uva');
+    if (r.ok) {
+      const d = await r.json();
+      // Argly devuelve array [{fecha, valor}] o {fecha, valor}
+      const ultimo = Array.isArray(d) ? d[d.length - 1] : d;
+      if (ultimo?.valor) {
+        resultados.uva = { valor: +ultimo.valor, fecha: ultimo.fecha };
+        actualizarUVAenPanel(resultados.uva);
+      }
+    }
+  } catch(e) { errores.push('UVA'); }
+
+  // ── RIESGO PAIS ──────────────────────────────────────────
+  try {
+    const r = await fetch('https://api.argly.com.ar/v1/riesgo-pais');
+    if (r.ok) {
+      const d = await r.json();
+      const ultimo = Array.isArray(d) ? d[d.length - 1] : d;
+      if (ultimo?.valor) {
+        resultados.riesgo = { valor: +ultimo.valor, fecha: ultimo.fecha };
+        actualizarRiesgoEnPanel(resultados.riesgo);
+      }
+    }
+  } catch(e) { errores.push('Riesgo país'); }
+
+  // ── IPC ──────────────────────────────────────────────────
+  try {
+    const r = await fetch('https://api.argly.com.ar/v1/ipc');
+    if (r.ok) {
+      const d = await r.json();
+      // Argly devuelve { valor, fecha, proximo_informe } para el último IPC
+      if (d?.valor) {
+        resultados.ipc = { valor: d.valor, fecha: d.fecha, proximo: d.proximo_informe };
+        actualizarIPCenPanel(resultados.ipc);
+      }
+    }
+  } catch(e) { errores.push('IPC'); }
+
+  // Banner final
+  const ok = [resultados.uva, resultados.riesgo, resultados.ipc].filter(Boolean).length;
+  if (errores.length === 0) {
+    mostrarBanner(`✓ UVA · Riesgo País · IPC actualizados al ${formatFecha(resultados.uva?.fecha || resultados.riesgo?.fecha)}`, 'ok');
+  } else if (ok > 0) {
+    mostrarBanner(`Actualizados parcialmente (sin: ${errores.join(', ')})`, 'error');
+  } else {
+    mostrarBanner('Sin conexión — mostrando últimos datos guardados', 'error');
+  }
+}
+
+function actualizarUVAenPanel(data) {
+  const { valor, fecha } = data;
+  const fechaFmt = formatFecha(fecha);
+
+  // Métricas en pestaña UVA
+  actualizarMetricaLive('uva-valor', `$${valor.toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2})}`);
+  actualizarMetricaLive('uva-fecha', `al ${fechaFmt}`);
+
+  // Resumen
+  actualizarMetricaLive('resumen-uva', `$${Math.round(valor).toLocaleString('es-AR')}`);
+
+  // Último punto del gráfico UVA
+  if (window._chartUVA) {
+    const ds = window._chartUVA.data.datasets[0];
+    const lbs = window._chartUVA.data.labels;
+    const mesActual = new Date(fecha).toLocaleDateString('es-AR', { month: 'short', year: '2-digit' }).replace(' ', ' ');
+    // Actualizar último valor o agregar nuevo
+    ds.data[ds.data.length - 1] = valor;
+    window._chartUVA.update();
+  }
+}
+
+function actualizarRiesgoEnPanel(data) {
+  const { valor, fecha } = data;
+  const fechaFmt = formatFecha(fecha);
+
+  actualizarMetricaLive('riesgo-valor', `${valor} pb`);
+  actualizarMetricaLive('riesgo-fecha', `al ${fechaFmt}`);
+  actualizarMetricaLive('resumen-riesgo', `${valor} pb`);
+
+  // Actualizar badge de tendencia
+  const badge = document.getElementById('riesgo-badge');
+  if (badge) {
+    badge.textContent = valor < 500 ? '↓ bajo 500 pb' : valor < 700 ? 'moderado' : '⚠ elevado';
+    badge.className = 'badge ' + (valor < 500 ? 'badge-down' : valor < 700 ? 'badge-neu' : 'badge-up');
+  }
+
+  // Último punto del gráfico Riesgo País
+  if (window._chartRiesgo) {
+    const ds = window._chartRiesgo.data.datasets[0];
+    ds.data[ds.data.length - 1] = valor;
+    window._chartRiesgo.update();
+  }
+}
+
+function actualizarIPCenPanel(data) {
+  const { valor, fecha, proximo } = data;
+  const fechaFmt = formatFecha(fecha);
+  const proximoFmt = formatFecha(proximo);
+
+  actualizarMetricaLive('ipc-valor', `${valor.toFixed(1)}%`);
+  actualizarMetricaLive('ipc-fecha', `al ${fechaFmt}`);
+  actualizarMetricaLive('resumen-ipc', `${valor.toFixed(1)}%`);
+
+  const noteEl = document.getElementById('ipc-note');
+  if (noteEl && proximoFmt) {
+    noteEl.innerHTML = `Fuente: INDEC — IPC nacional (Base dic 2016=100). <strong>Próxima publicación: ${proximoFmt}</strong> · Actualizado automáticamente vía Argly/INDEC`;
+  }
+}
+
+function actualizarMetricaLive(id, texto) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.textContent = texto;
+    el.style.transition = 'color .4s';
+    el.style.color = 'var(--green)';
+    setTimeout(() => { el.style.color = ''; }, 2000);
+  }
+}
+
+/* ---- TIPO DE CAMBIO ---- */
+const dolarLab = ['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26','May 26','Jun 26'];
+const dolarOficial = [1100, 1150, 1195, 1230, 1268, 1305, 1340, 1370, 1400, 1415, 1430, 1445, 1450, 1455];
+const dolarBlue    = [1120, 1155, 1185, 1225, 1275, 1310, 1330, 1365, 1400, 1425, 1435, 1450, 1435, 1435];
+const dolarMEP     = [1115, 1148, 1190, 1228, 1270, 1308, 1335, 1368, 1405, 1420, 1438, 1448, 1455, 1457];
+const dolarCCL     = [1145, 1175, 1215, 1255, 1300, 1340, 1365, 1400, 1435, 1452, 1468, 1480, 1505, 1510];
+const brecha       = dolarBlue.map((b,i) => +((b/dolarOficial[i]-1)*100).toFixed(1));
+
+new Chart(document.getElementById('chartDolar'), {
+  type: 'line',
+  data: { labels: dolarLab, datasets: [
+    { label:'Oficial', data:dolarOficial, borderColor:'#185FA5', fill:false, tension:0.3, pointRadius:3, borderWidth:2 },
+    { label:'Blue',    data:dolarBlue,    borderColor:'#534AB7', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[4,3] },
+    { label:'MEP',     data:dolarMEP,     borderColor:'#0F6E56', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[2,3] },
+    { label:'CCL',     data:dolarCCL,     borderColor:'#D85A30', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[6,3] }
+  ]},
+  options: { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString('es-AR')}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>'$'+v.toLocaleString('es-AR')}}
+    }
+  }
+});
+
+new Chart(document.getElementById('chartBrecha'), {
+  type: 'bar',
+  data: { labels: dolarLab, datasets: [
+    { data:brecha, backgroundColor:brecha.map(v=>v<0?'#0F6E56':v<5?'#185FA5':'#D85A30'), borderRadius:4 },
+    { data:dolarLab.map(()=>0), type:'line', borderColor:'#D85A30', borderWidth:1.5, borderDash:[4,3], pointRadius:0 }
+  ]},
+  options: { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` Brecha: ${ctx.parsed.y}%` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>v+'%'}}
+    }
+  }
+});
+
+/* ---- ÍNDICE CAC ---- */
+// may25–abr26 (12 meses) · Fuente: CAMARCO oficial
+const cacLab  = ['May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26','Abr 26'];
+const cacGen  = [3.5, 3.2, 2.8, 3.0, 2.6, 2.4, 2.5, 1.3, 2.3, 3.0, 1.6, 3.7];
+const cacMat  = [3.8, 3.0, 2.5, 2.8, 2.2, 2.0, 2.1, 1.0, 2.1, 3.2, 0.9, 3.0];
+const cacMO   = [3.2, 3.5, 3.1, 3.3, 3.0, 2.8, 3.0, 1.7, 2.8, 2.8, 3.2, 5.0];
+const ipcC    = [3.3, 2.7, 2.7, 3.0, 2.9, 2.3, 2.4, 2.7, 2.9, 2.9, 3.4, 2.6];
+
+new Chart(document.getElementById('chartCAC'), {
+  type: 'line',
+  data: { labels: cacLab, datasets: [
+    { label:'CAC', data:cacGen, borderColor:'#BA7517', backgroundColor:'rgba(186,117,23,0.06)', fill:false, tension:0.3, pointRadius:4, pointBackgroundColor:'#BA7517', borderWidth:2 },
+    { label:'IPC', data:ipcC,  borderColor:'#D85A30', fill:false, tension:0.3, pointRadius:3, borderWidth:2, borderDash:[6,4] }
+  ]},
+  options: { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` }}},
+    scales:axisOpts('%')
+  }
+});
+
+new Chart(document.getElementById('chartCACcomp'), {
+  type: 'bar',
+  data: { labels: cacLab, datasets: [
+    { label:'Materiales',    data:cacMat, backgroundColor:'#185FA5', borderRadius:3 },
+    { label:'Mano de obra',  data:cacMO,  backgroundColor:'#0F6E56', borderRadius:3 }
+  ]},
+  options: { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%` }}},
+    scales:{
+      x:{ grid:{color:gc}, stacked:false, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},maxRotation:45,autoSkip:false}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:10,family:"'DM Mono',monospace"},callback:v=>v+'%'}}
+    }
+  }
+});
+
+// Acumulado 2026 (ene–abr) base 100
+function acum2026(arr) {
+  let v=100; return arr.slice(8,12).map(x=>{v=+(v*(1+x/100)).toFixed(2);return v;});
+}
+const labAcum = ['Ene 26','Feb 26','Mar 26','Abr 26'];
+new Chart(document.getElementById('chartCACacum'), {
+  type: 'line',
+  data: { labels: labAcum, datasets: [
+    { label:'CAC',          data:acum2026(cacGen), borderColor:'#BA7517', fill:false, tension:0.3, pointRadius:5, borderWidth:2.5 },
+    { label:'IPC',          data:acum2026(ipcC),   borderColor:'#D85A30', fill:false, tension:0.3, pointRadius:5, borderWidth:2, borderDash:[5,3] },
+    { label:'Mano de obra', data:acum2026(cacMO),  borderColor:'#0F6E56', fill:false, tension:0.3, pointRadius:5, borderWidth:2, borderDash:[3,3] },
+    { label:'Materiales',   data:acum2026(cacMat), borderColor:'#185FA5', fill:false, tension:0.3, pointRadius:5, borderWidth:2, borderDash:[2,4] }
+  ]},
+  options: { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}` }}},
+    scales:{
+      x:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"}}},
+      y:{ grid:{color:gc}, ticks:{color:tc,font:{size:11,family:"'DM Mono',monospace"},callback:v=>v.toFixed(0)}, min:100}
+    }
+  }
+});
+
+/* ---- ACTUALIZACIÓN AUTOMÁTICA DÓLAR ---- */
+async function actualizarDolar() {
+  try {
+    const r = await fetch('https://api.argly.com.ar/v1/dolares');
+    if (!r.ok) return;
+    const d = await r.json();
+    const actualizar = (id, val, badgeId, badgeText, badgeClass) => {
+      const el = document.getElementById(id);
+      if (el && val) {
+        el.textContent = '$' + Math.round(val).toLocaleString('es-AR');
+        el.style.color = 'var(--green)';
+        setTimeout(() => el.style.color = '', 2000);
+      }
+      if (badgeId && badgeText) {
+        const b = document.getElementById(badgeId);
+        if (b) { b.textContent = badgeText; b.className = 'badge ' + (badgeClass||'badge-neu'); }
+      }
+    };
+    if (d.oficial) actualizar('dolar-oficial', d.oficial.venta, 'dolar-oficial-badge', 'Oficial hoy');
+    if (d.blue)    actualizar('dolar-blue',    d.blue.venta,    'dolar-blue-badge',    'Blue hoy');
+    if (d.mep)     actualizar('dolar-mep',     d.mep.venta);
+    if (d.ccl)     actualizar('dolar-ccl',     d.ccl.venta);
+    if (d.oficial && d.blue) {
+      const brecha = ((d.blue.venta/d.oficial.venta-1)*100).toFixed(1);
+      const el = document.getElementById('dolar-brecha');
+      if (el) { el.textContent = brecha+'%'; el.style.color='var(--green)'; setTimeout(()=>el.style.color='',2000); }
+    }
+  } catch(e) { /* silencioso — usa datos estáticos */ }
+}
+actualizarDolar();
+
+/* ============================================================
+   FIN MARKETING
+   ============================================================ */
+let mktTipoActual = 'post_ig';
+let mktTonoActual = 'profesional';
+let mktHistorialData = [];
+let mktImagenActualUrl = null;
+
+const MKT_TIPOS = {
+  post_ig:     { label:'Post de Instagram',              icono:'📸', formato:'cuadrado 1:1' },
+  historia_ig: { label:'Historia Instagram/Facebook',    icono:'📱', formato:'vertical 9:16' },
+  whatsapp:    { label:'Mensaje de WhatsApp',            icono:'💬', formato:'texto plano' },
+  ficha:       { label:'Ficha de propiedad',             icono:'📋', formato:'listado detallado' }
+};
+
+function selTipo(el) {
+  document.querySelectorAll('.mkt-tipo').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  mktTipoActual = el.dataset.tipo;
+}
+function selTono(el) {
+  document.querySelectorAll('[data-tono]').forEach(b => b.classList.remove('active-chip'));
+  el.classList.add('active-chip');
+  mktTonoActual = el.dataset.tono;
+}
+function agregarChip(texto) {
+  const ta = document.getElementById('mktDescripcion');
+  ta.value = ta.value.trim() ? ta.value.trim() + ', ' + texto : texto;
+  ta.focus();
+}
+function sincronizarAgentesMarketing() {
+  const sel = document.getElementById('mktAgente');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">— Seleccionar agente —</option>' +
+    Object.entries(agentes).map(([id,a]) =>
+      `<option value="${id}" ${id===current?'selected':''}>${a.nombre}</option>`
+    ).join('');
+}
+function setLoadingMkt(msg) {
+  document.getElementById('mktEstadoInicial').style.display = 'none';
+  document.getElementById('mktResultado').style.display   = 'none';
+  document.getElementById('mktLoading').style.display     = 'block';
+  document.getElementById('mktLoadingMsg').textContent    = msg;
+}
+function setResultadoMkt() {
+  document.getElementById('mktLoading').style.display  = 'none';
+  document.getElementById('mktResultado').style.display = 'block';
+}
+
+async function generarPieza() {
+  const desc = document.getElementById('mktDescripcion').value.trim();
+  if (!desc) { alert('Describí la propiedad antes de generar.'); return; }
+  const agenteId = document.getElementById('mktAgente').value;
+  const agNombre = agenteId && agentes[agenteId] ? agentes[agenteId].nombre : null;
+  const inmob    = document.getElementById('mktInmobiliaria').value.trim();
+  const tipo     = MKT_TIPOS[mktTipoActual];
+  mktImagenActualUrl = null;
+  setLoadingMkt('Generando el texto con IA...');
+
+  const firma = `${agNombre ? `Agente: ${agNombre}` : ''}${inmob ? ` · Inmobiliaria: ${inmob}` : ''}`;
+  const prompts = {
+    post_ig:     `Creá un post atractivo para Instagram de una propiedad inmobiliaria argentina. Usá emojis relevantes, texto conciso con gancho inicial fuerte, bullets con características clave, llamada a la acción clara. Tono: ${mktTonoActual}. Máximo 150 palabras. ${firma}`,
+    historia_ig: `Creá el texto para una historia de Instagram/Facebook de una propiedad inmobiliaria argentina. Texto muy corto y visual (máximo 4 líneas), con emojis, diseñado para ir sobre una imagen. Incluí sticker de llamado a la acción. Tono: ${mktTonoActual}. ${firma}`,
+    whatsapp:    `Redactá un mensaje de WhatsApp profesional para enviar a un cliente interesado. Tono personal como si lo enviara el agente directamente. Incluí saludo, descripción atractiva, 3-4 características clave, precio si se menciona y cierre con llamada a la acción. Tono: ${mktTonoActual}. ${firma ? `Se presenta como: ${firma}` : ''}`,
+    ficha:       `Creá una ficha completa y profesional de propiedad inmobiliaria argentina. Secciones: título llamativo, descripción general, características (bullets), ubicación y entorno, condiciones comerciales, contacto. Formato limpio. ${firma}`
+  };
+  const hashtagExtra = (mktTipoActual==='post_ig'||mktTipoActual==='historia_ig')
+    ? '\n\nAl final, en línea separada con "HASHTAGS:", agregá 15 hashtags en español e inglés para el mercado inmobiliario argentino.' : '';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system: prompts[mktTipoActual] + hashtagExtra,
+        messages:[{ role:'user', content:`Propiedad: ${desc}` }]
+      })
+    });
+    const data = await resp.json();
+    const textoCompleto = data.content?.map(c=>c.text||'').join('') || 'Error al generar.';
+    let textoFinal = textoCompleto, hashtags = '';
+    if (textoCompleto.includes('HASHTAGS:')) {
+      const [t, h] = textoCompleto.split('HASHTAGS:');
+      textoFinal = t.trim(); hashtags = h.trim();
+    }
+    setResultadoMkt();
+    document.getElementById('mktTexto').textContent      = textoFinal;
+    document.getElementById('mktResultTitulo').textContent = tipo.label + ' generado ✓';
+    document.getElementById('mktResultSub').textContent  = `Tono: ${mktTonoActual} · Formato: ${tipo.formato}`;
+    document.getElementById('mktHashtagsWrap').style.display = hashtags ? 'block' : 'none';
+    if (hashtags) document.getElementById('mktHashtags').textContent = hashtags;
+
+    mktHistorialData.unshift({ tipo:tipo.label, icono:tipo.icono, texto:textoFinal, agente:agNombre,
+      fecha: new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) });
+    renderHistorial();
+
+    if (mktTipoActual !== 'whatsapp') {
+      document.getElementById('mktImagenCard').style.display = 'block';
+      generarImagenMkt(desc);
+    } else {
+      document.getElementById('mktImagenCard').style.display = 'none';
+    }
+  } catch(e) {
+    setResultadoMkt();
+    document.getElementById('mktTexto').textContent = 'Error al conectar. Verificá la conexión.';
+    document.getElementById('mktImagenCard').style.display = 'none';
+  }
+}
+
+function generarImagenMkt(desc) {
+  const wrap = document.getElementById('mktImagenWrap');
+  document.getElementById('btnDescargarImg').style.display = 'none';
+  document.getElementById('mktImagenNota').style.display   = 'none';
+  const colores = ['#1a3a5c','#2d6a4f','#4a1942','#7b3f00','#1c3d2d','#2c2c54'];
+  const fondo   = colores[Math.floor(Math.random()*colores.length)];
+  const agNombre = (() => {
+    const id = document.getElementById('mktAgente').value;
+    return id && agentes[id] ? agentes[id].nombre : '';
+  })();
+  const inmob = document.getElementById('mktInmobiliaria').value.trim();
+  const titulo = desc.split(',')[0].trim();
+  const promptImagen = `Fotografía arquitectónica profesional de alta calidad para marketing inmobiliario en Argentina. ${desc.substring(0,180)}. Estilo foto real de propiedad, iluminación natural cálida, composición elegante, colores vibrantes y realistas. Sin texto ni logos.`;
+
+  wrap.innerHTML = `
+    <div style="width:100%;background:${fondo};border-radius:8px;padding:36px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:220px;text-align:center;color:#fff;">
+      <div style="font-size:36px;">${MKT_TIPOS[mktTipoActual].icono}</div>
+      <div style="font-size:17px;font-weight:600;line-height:1.4;max-width:280px;">${titulo}</div>
+      ${inmob ? `<div style="font-size:12px;opacity:0.75;">${inmob}</div>` : ''}
+      ${agNombre ? `<div style="padding:6px 16px;background:rgba(255,255,255,0.18);border-radius:20px;font-size:12px;">${agNombre}</div>` : ''}
+    </div>`;
+
+  document.getElementById('mktImagenNota').style.display = 'block';
+  document.getElementById('mktImagenNota').innerHTML =
+    `💡 <strong>Generá la imagen real</strong> copiando este prompt en 
+    <a href="https://www.canva.com/ai-image-generator/" target="_blank" style="color:var(--blue);">Canva AI</a> · 
+    <a href="https://ideogram.ai" target="_blank" style="color:var(--blue);">Ideogram</a> · 
+    <a href="https://www.bing.com/images/create" target="_blank" style="color:var(--blue);">Bing Image Creator</a> (gratis)<br>
+    <div onclick="navigator.clipboard.writeText(this.dataset.prompt);this.textContent='✓ Copiado!';setTimeout(()=>this.textContent='📋 Copiar prompt',2000)"
+      data-prompt="${promptImagen.replace(/"/g,'&quot;')}"
+      style="margin-top:6px;background:var(--surface2);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--blue);cursor:pointer;font-weight:500;">
+      📋 Copiar prompt para generador de imágenes
+    </div>`;
+  document.getElementById('btnDescargarImg').style.display = 'inline-block';
+}
+
+function copiarTexto() {
+  const texto   = document.getElementById('mktTexto').textContent;
+  const hash    = document.getElementById('mktHashtags').textContent;
+  navigator.clipboard.writeText(hash ? texto+'\n\n'+hash : texto).then(() => {
+    const btn = event.target; btn.textContent = '✓ Copiado!';
+    setTimeout(() => { btn.textContent = '📋 Copiar'; }, 2000);
+  });
+}
+function regenerar() { generarPieza(); }
+function descargarImagen() {
+  alert('Guardá la imagen haciendo clic derecho sobre ella y seleccionando "Guardar imagen como".');
+}
+function renderHistorial() {
+  const wrap = document.getElementById('mktHistorialWrap');
+  const cont = document.getElementById('mktHistorial');
+  if (!mktHistorialData.length) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  cont.innerHTML = mktHistorialData.slice(0,10).map((h,i) => `
+    <div style="background:var(--surface2);border-radius:var(--radius);padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"
+      onclick="restaurarHistorial(${i})">
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:500;color:var(--text);">${h.icono} ${h.tipo}${h.agente?' · '+h.agente:''}</div>
+        <div style="font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.texto.substring(0,80)}...</div>
+      </div>
+      <div style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace;white-space:nowrap;">${h.fecha}</div>
+    </div>`).join('');
+}
+function restaurarHistorial(idx) {
+  const h = mktHistorialData[idx];
+  setResultadoMkt();
+  document.getElementById('mktTexto').textContent      = h.texto;
+  document.getElementById('mktResultTitulo').textContent = h.tipo;
+  document.getElementById('mktResultSub').textContent  = h.agente ? `Agente: ${h.agente}` : 'Del historial';
+  document.getElementById('mktHashtagsWrap').style.display = 'none';
+  document.getElementById('mktImagenCard').style.display   = 'none';
+}
+function limpiarHistorial() { mktHistorialData=[]; renderHistorial(); }
+
+/* ============================================================
+   FIN MARKETING
+   ============================================================ */
+
+</script>
+</body>
+</html>
